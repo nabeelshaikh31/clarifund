@@ -12,7 +12,7 @@ endblock %} {% block head %}
     Free to use · No credit card needed
   </div>
   <h1 class="lp-title">
-    Track every rupee.
+    Track every pound.
     <span class="lp-title-accent">Know where it goes.</span>
   </h1>
   <p class="lp-subtitle">
@@ -21,7 +21,9 @@ endblock %} {% block head %}
   </p>
   <div class="lp-actions">
     <a href="{{ url_for('register') }}" class="lp-btn">Create free account</a>
-    <a href="#" class="lp-btn lp-btn-green">See how it works</a>
+    <a href="#" class="lp-btn lp-btn-green" id="how-it-works-btn" role="button"
+      >See how it works</a
+    >
   </div>
 
   <div class="lp-window">
@@ -111,4 +113,71 @@ endblock %} {% block head %}
   </div>
 </section>
 
+<div
+  class="lp-modal"
+  id="video-modal"
+  role="dialog"
+  aria-modal="true"
+  aria-label="How Clarifund works"
+  hidden
+>
+  <div class="lp-modal-content">
+    <button
+      type="button"
+      class="lp-modal-close"
+      id="video-modal-close"
+      aria-label="Close video"
+    >
+      &times;
+    </button>
+    <div class="lp-modal-video">
+      <iframe
+        id="video-frame"
+        title="How Clarifund works"
+        src=""
+        allow="autoplay; encrypted-media; picture-in-picture"
+        allowfullscreen
+      ></iframe>
+    </div>
+  </div>
+</div>
+
+{% endblock %} {% block scripts %}
+<script>
+  (function () {
+    // Placeholder video: replace the ID with the real one later.
+    var VIDEO_URL =
+      "https://www.youtube-nocookie.com/embed/jNQXAC9IVRw?autoplay=1&rel=0";
+
+    var openBtn = document.getElementById("how-it-works-btn");
+    var modal = document.getElementById("video-modal");
+    var closeBtn = document.getElementById("video-modal-close");
+    var frame = document.getElementById("video-frame");
+
+    function openModal(e) {
+      e.preventDefault();
+      frame.src = VIDEO_URL;
+      modal.hidden = false;
+      document.body.style.overflow = "hidden";
+      closeBtn.focus();
+    }
+
+    function closeModal() {
+      modal.hidden = true;
+      // Clearing src unloads the player so the video stops playing.
+      frame.src = "";
+      document.body.style.overflow = "";
+      openBtn.focus();
+    }
+
+    openBtn.addEventListener("click", openModal);
+    closeBtn.addEventListener("click", closeModal);
+    modal.addEventListener("click", function (e) {
+      if (e.target === modal) closeModal();
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !modal.hidden) closeModal();
+    });
+  })();
+</script>
 {% endblock %}
