@@ -1,0 +1,91 @@
+{% extends "base.html" %} {% block title %}Profile — Clarifund{% endblock %} {%
+block head %}
+<link
+  rel="stylesheet"
+  href="{{ url_for('static', filename='css/profile.css') }}"
+/>
+{% endblock %} {% block content %}
+
+<div class="profile">
+  <header class="profile-header">
+    <svg class="profile-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="12" cy="8" r="4" />
+      <path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" />
+    </svg>
+    <div>
+      <h1 class="profile-name">{{ user["name"] }}</h1>
+      <p class="profile-meta">
+        {{ user["email"] }} &middot; Member since {{ user["created_at"][:10] }}
+      </p>
+    </div>
+  </header>
+
+  {% if summary["count"] %}
+  <section class="profile-totals" aria-label="Spending summary">
+    <div class="total-main">
+      <p class="total-value">{{ summary["total"]|gbp }}</p>
+      <p class="total-label">Total spent</p>
+    </div>
+    <dl class="total-side">
+      <div>
+        <dt>Expenses</dt>
+        <dd>{{ summary["count"] }}</dd>
+      </div>
+      <div>
+        <dt>Top category</dt>
+        <dd>{{ categories[0]["category"] }}</dd>
+      </div>
+    </dl>
+  </section>
+
+  <div class="profile-columns">
+  <section class="profile-card">
+    <h2>Where your money goes</h2>
+    <ul class="category-list">
+      {% for c in categories %}
+      <li class="category-row">
+        <span class="category-name">{{ c["category"] }}</span>
+        <span class="category-amount">{{ c["total"]|gbp }}</span>
+        <span
+          class="category-bar"
+          style="--share: {{ (c['total'] / summary['total'] * 100)|round(1) }}"
+          aria-hidden="true"
+        ></span>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  <section class="profile-card">
+    <h2>Recent expenses</h2>
+    <table class="expense-table">
+      <thead>
+        <tr>
+          <th scope="col">Date</th>
+          <th scope="col">Category</th>
+          <th scope="col">Description</th>
+          <th scope="col" class="num">Amount</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for e in recent %}
+        <tr>
+          <td data-label="Date">{{ e["date"] }}</td>
+          <td data-label="Category">{{ e["category"] }}</td>
+          <td data-label="Description">{{ e["description"] or "—" }}</td>
+          <td data-label="Amount" class="num">{{ e["amount"]|gbp }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+  </div>
+  {% else %}
+  <section class="profile-empty">
+    <h2>No expenses yet</h2>
+    <p>Once you record spending, your totals and categories will show up here.</p>
+  </section>
+  {% endif %}
+</div>
+
+{% endblock %}

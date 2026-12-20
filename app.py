@@ -14,7 +14,10 @@ from werkzeug.security import check_password_hash
 
 from database.db import (
     create_user,
+    get_category_totals,
     get_db,
+    get_expense_summary,
+    get_recent_expenses,
     get_user_by_email,
     get_user_by_id,
     init_db,
@@ -28,6 +31,11 @@ app.secret_key = "dev-secret-change-me"
 with app.app_context():
     init_db()
     seed_db()
+
+
+@app.template_filter("gbp")
+def format_gbp(value):
+    return f"£{value:,.2f}"
 
 
 @app.context_processor
@@ -48,7 +56,7 @@ def landing():
 @app.route("/register", methods=["GET", "POST"])
 def register():
     if session.get("user_id"):
-        return redirect(url_for("landing"))
+        return redirect(url_for("profile"))
 
     if request.method == "GET":
         return render_template("register.html")
@@ -83,7 +91,7 @@ def register():
 @app.route("/login", methods=["GET", "POST"])
 def login():
     if session.get("user_id"):
-        return redirect(url_for("landing"))
+        return redirect(url_for("profile"))
 
     if request.method == "GET":
         return render_template("login.html")
@@ -100,7 +108,27 @@ def login():
         return render_template("login.html", email=email)
 
     session["user_id"] = user["id"]
-    return redirect(url_for("landing"))
+    return redirect(url_for("profile"))
+
+
+@app.route("/profile")
+def profile():
+    user_id = session.get("user_id")
+    if not user_id:
+        return redirect(url_for("login"))
+
+    user = get_user_by_id(user_id)
+    if user is None:
+        session.clear()
+        return redirect(url_for("login"))
+
+    return render_template(
+        "profile.html",
+        user=user,
+        summary=get_expense_summary(user_id),
+        categories=get_category_totals(user_id),
+        recent=get_recent_expenses(user_id),
+    )
 
 
 @app.route("/terms")
@@ -121,11 +149,6 @@ def privacy():
 def logout():
     session.clear()
     return redirect(url_for("landing"))
-
-
-@app.route("/profile")
-def profile():
-    return "Profile page — coming in Step 4"
 
 
 @app.route("/expenses/add")
