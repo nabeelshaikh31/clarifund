@@ -12,12 +12,10 @@ from flask import (
 )
 from werkzeug.security import check_password_hash
 
+from database import queries
 from database.db import (
     create_user,
-    get_category_totals,
     get_db,
-    get_expense_summary,
-    get_recent_expenses,
     get_user_by_email,
     get_user_by_id,
     init_db,
@@ -117,7 +115,7 @@ def profile():
     if not user_id:
         return redirect(url_for("login"))
 
-    user = get_user_by_id(user_id)
+    user = queries.get_user_by_id(user_id)
     if user is None:
         session.clear()
         return redirect(url_for("login"))
@@ -125,9 +123,9 @@ def profile():
     return render_template(
         "profile.html",
         user=user,
-        summary=get_expense_summary(user_id),
-        categories=get_category_totals(user_id),
-        recent=get_recent_expenses(user_id),
+        summary=queries.get_summary_stats(user_id),
+        transactions=queries.get_recent_transactions(user_id),
+        categories=queries.get_category_breakdown(user_id),
     )
 
 

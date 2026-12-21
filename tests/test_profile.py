@@ -1,4 +1,4 @@
-import database.db as db
+from database import queries
 
 DEMO = {"email": "demo@clarifund.com", "password": "demo123"}
 
@@ -86,18 +86,17 @@ def test_nav_profile_link_only_when_logged_in(client):
     assert b'href="/profile"' in client.get("/").data
 
 
-def test_db_helpers_for_demo_user(client):
-    summary = db.get_expense_summary(1)
-    assert summary["count"] == 8
-    assert round(summary["total"], 2) == 344.24
+def test_profile_helpers_for_demo_user(client):
+    stats = queries.get_summary_stats(1)
+    assert stats["transaction_count"] == 8
+    assert round(stats["total_spent"], 2) == 344.24
+    assert stats["top_category"] == "Bills"
 
-    totals = db.get_category_totals(1)
-    assert totals[0]["category"] == "Bills"
-    assert [t["total"] for t in totals] == sorted(
-        (t["total"] for t in totals), reverse=True
-    )
+    breakdown = queries.get_category_breakdown(1)
+    assert breakdown[0]["name"] == "Bills"
+    assert sum(c["pct"] for c in breakdown) == 100
 
-    recent = db.get_recent_expenses(1, limit=3)
+    recent = queries.get_recent_transactions(1, limit=3)
     assert len(recent) == 3
     assert recent[0]["date"] >= recent[1]["date"] >= recent[2]["date"]
 
