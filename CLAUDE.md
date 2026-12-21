@@ -12,7 +12,8 @@ Clarifund is a lightweight personal expense tracker built with Flask and SQLite.
 clarifund/
 ├── app.py              # All routes — single file, no blueprints
 ├── database/
-│   └── db.py           # SQLite helpers: get_db(), init_db(), seed_db()
+│   ├── db.py           # SQLite helpers: get_db(), init_db(), seed_db()
+│   └── queries.py      # Read-only query helpers for /profile (no Flask imports)
 ├── templates/
 │   ├── base.html       # Shared layout — all templates must extend this
 │   └── *.html          # One template per page
@@ -28,7 +29,7 @@ clarifund/
 **Where things belong:**
 
 - New routes → `app.py` only, no blueprints
-- DB logic → `database/db.py` only, never inline in routes
+- DB logic → `database/db.py` (connection, schema, writes) or `database/queries.py` (read helpers for the profile page), never inline in routes
 - New pages → new `.html` file extending `base.html`
 - Page-specific styles → new `.css` file, not inline `<style>` tags
 

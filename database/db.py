@@ -95,47 +95,6 @@ def get_user_by_id(user_id):
         conn.close()
 
 
-def get_expense_summary(user_id):
-    """Return a row with the user's total spent and number of expenses."""
-    conn = get_db()
-    try:
-        return conn.execute(
-            "SELECT COALESCE(SUM(amount), 0) AS total, COUNT(*) AS count "
-            "FROM expenses WHERE user_id = ?",
-            (user_id,),
-        ).fetchone()
-    finally:
-        conn.close()
-
-
-def get_category_totals(user_id):
-    """Return per-category totals for the user, highest total first."""
-    conn = get_db()
-    try:
-        return conn.execute(
-            "SELECT category, SUM(amount) AS total, COUNT(*) AS count "
-            "FROM expenses WHERE user_id = ? "
-            "GROUP BY category ORDER BY total DESC, category",
-            (user_id,),
-        ).fetchall()
-    finally:
-        conn.close()
-
-
-def get_recent_expenses(user_id, limit=10):
-    """Return the user's most recent expenses, newest first."""
-    conn = get_db()
-    try:
-        return conn.execute(
-            "SELECT id, amount, category, date, description "
-            "FROM expenses WHERE user_id = ? "
-            "ORDER BY date DESC, id DESC LIMIT ?",
-            (user_id, limit),
-        ).fetchall()
-    finally:
-        conn.close()
-
-
 def seed_db():
     conn = get_db()
     try:

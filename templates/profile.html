@@ -15,25 +15,25 @@ block head %}
     <div>
       <h1 class="profile-name">{{ user["name"] }}</h1>
       <p class="profile-meta">
-        {{ user["email"] }} &middot; Member since {{ user["created_at"][:10] }}
+        {{ user["email"] }} &middot; Member since {{ user["member_since"] }}
       </p>
     </div>
   </header>
 
-  {% if summary["count"] %}
+  {% if summary["transaction_count"] %}
   <section class="profile-totals" aria-label="Spending summary">
     <div class="total-main">
-      <p class="total-value">{{ summary["total"]|gbp }}</p>
+      <p class="total-value">{{ summary["total_spent"]|gbp }}</p>
       <p class="total-label">Total spent</p>
     </div>
     <dl class="total-side">
       <div>
         <dt>Expenses</dt>
-        <dd>{{ summary["count"] }}</dd>
+        <dd>{{ summary["transaction_count"] }}</dd>
       </div>
       <div>
         <dt>Top category</dt>
-        <dd>{{ categories[0]["category"] }}</dd>
+        <dd>{{ summary["top_category"] }}</dd>
       </div>
     </dl>
   </section>
@@ -44,11 +44,11 @@ block head %}
     <ul class="category-list">
       {% for c in categories %}
       <li class="category-row">
-        <span class="category-name">{{ c["category"] }}</span>
-        <span class="category-amount">{{ c["total"]|gbp }}</span>
+        <span class="category-name">{{ c["name"] }}</span>
+        <span class="category-amount">{{ c["amount"]|gbp }}</span>
         <span
           class="category-bar"
-          style="--share: {{ (c['total'] / summary['total'] * 100)|round(1) }}"
+          style="--share: {{ c['pct'] }}"
           aria-hidden="true"
         ></span>
       </li>
@@ -68,7 +68,7 @@ block head %}
         </tr>
       </thead>
       <tbody>
-        {% for e in recent %}
+        {% for e in transactions %}
         <tr>
           <td data-label="Date">{{ e["date"] }}</td>
           <td data-label="Category">{{ e["category"] }}</td>
