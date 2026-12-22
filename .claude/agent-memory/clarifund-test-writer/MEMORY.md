@@ -1,0 +1,1 @@
+- [Test DB isolation](project_test_isolation.md) — never import app at module level; where date filter tests live

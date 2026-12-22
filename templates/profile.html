@@ -20,7 +20,47 @@ block head %}
     </div>
   </header>
 
-  {% if summary["transaction_count"] %}
+  <section class="profile-filter" aria-label="Filter by date">
+    {% for message in get_flashed_messages(category_filter=["error"]) %}
+    <div class="auth-error" role="alert">{{ message }}</div>
+    {% endfor %}
+
+    <div class="filter-bar">
+      <ul class="filter-presets">
+        {% for p in presets %}
+        {% set active = p["date_from"] == date_from and p["date_to"] == date_to %}
+        <li>
+          <a
+            href="{{ url_for('profile', date_from=p['date_from'], date_to=p['date_to']) }}"
+            class="filter-preset{% if active %} is-active{% endif %}"
+            {% if active %}aria-current="true"{% endif %}
+            >{{ p["label"] }}</a
+          >
+        </li>
+        {% endfor %}
+      </ul>
+
+      {% set custom_active = date_from and not (presets
+        | selectattr("date_from", "equalto", date_from)
+        | selectattr("date_to", "equalto", date_to)
+        | list) %}
+      <form
+        method="get"
+        action="{{ url_for('profile') }}"
+        class="filter-range{% if custom_active %} is-active{% endif %}"
+      >
+        <label for="date_from">From</label>
+        <input type="date" id="date_from" name="date_from" class="form-input"
+               value="{{ date_from or '' }}" required />
+        <label for="date_to">To</label>
+        <input type="date" id="date_to" name="date_to" class="form-input"
+               value="{{ date_to or '' }}" required />
+        <button type="submit" class="btn-primary">Apply</button>
+      </form>
+    </div>
+  </section>
+
+  {% if summary["transaction_count"] or date_from %}
   <section class="profile-totals" aria-label="Spending summary">
     <div class="total-main">
       <p class="total-value">{{ summary["total_spent"]|gbp }}</p>
@@ -52,6 +92,8 @@ block head %}
           aria-hidden="true"
         ></span>
       </li>
+      {% else %}
+      <li>No expenses in this date range.</li>
       {% endfor %}
     </ul>
   </section>
@@ -74,6 +116,10 @@ block head %}
           <td data-label="Category">{{ e["category"] }}</td>
           <td data-label="Description">{{ e["description"] or "—" }}</td>
           <td data-label="Amount" class="num">{{ e["amount"]|gbp }}</td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="4">No expenses in this date range.</td>
         </tr>
         {% endfor %}
       </tbody>
