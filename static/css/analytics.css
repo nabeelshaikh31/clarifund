@@ -1,0 +1,171 @@
+/* Analytics page only. Sizes and colours follow the Figma "Coming Soon" design;
+   the font comes from style.css. Em values scale with the viewport. */
+
+.analytics {
+    display: grid;
+    place-items: center;
+    min-height: calc(100vh - 60px);
+    padding: 2rem 1rem;
+    background: linear-gradient(144deg, #eaeaea 0%, #f6f6f6 30%, #f7f7f7 54%, #dfdfdf 100%);
+    font-size: clamp(11px, 0.805vw, 16px);
+}
+
+.analytics-card {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    overflow: hidden;
+    width: 100%;
+    max-width: 61em;
+    padding: 4.75em 3em;
+    border-radius: 3em;
+    background: #fefefe;
+    text-align: center;
+    box-shadow: 0 26px 38px -23px #0005, 0 7px 16px #0000000a;
+}
+
+/* Corner shapes */
+
+.analytics-card::before,
+.analytics-card::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    width: 9.6em;
+    height: 9.6em;
+    pointer-events: none;
+}
+
+.analytics-card::before {
+    top: 0;
+    right: 0;
+    border-bottom-left-radius: 100%;
+    background: linear-gradient(to bottom right, #ededed, #fefefe);
+}
+
+.analytics-card::after {
+    bottom: 0;
+    left: 0;
+    border-top-right-radius: 100%;
+    background: linear-gradient(to top right, #eaeaea, #fefefe);
+}
+
+.analytics-tile {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 11.5em;
+    height: 11.5em;
+    border-radius: 1.9em;
+    background: linear-gradient(to bottom right, #26443d, #192e2a);
+    color: #f7fcfa;
+    box-shadow: inset 0 0 0 1px #ffffff30, 0 10px 16px #152b2524, 0 20px 40px #152b2512;
+}
+
+.analytics-clock {
+    width: 5em;
+    height: 5em;
+}
+
+.analytics-badge {
+    margin-top: 2.5em;
+    padding: 0.92em 1.55em;
+    border-radius: 999px;
+    background: linear-gradient(to right, #2d443e, #39574f);
+    color: #f8fcfa;
+    font-size: max(14px, 1.5em);
+    font-weight: 700;
+    line-height: 1.35;
+    letter-spacing: 0.1em;
+    box-shadow: 0 4px 8px #17382d24;
+}
+
+.analytics-title {
+    margin-top: 0.7em;
+    color: #202e2a;
+    font-size: 3.5em;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.025em;
+}
+
+.analytics-text {
+    max-width: 23.4em;
+    margin-top: 1em;
+    color: #373a3a;
+    font-size: 2em;
+    line-height: 1.56;
+    letter-spacing: -0.035em;
+}
+
+.analytics-dots {
+    display: flex;
+    gap: 0.95em;
+    margin-top: 3.85em;
+}
+
+.analytics-dots span {
+    width: 1.42em;
+    height: 1.42em;
+    border-radius: 50%;
+    background: #8d9795;
+    box-shadow: 0 2px 4px #0002;
+    animation: analytics-dot 1.8s ease-in-out infinite;
+}
+
+.analytics-dots span:nth-child(2) {
+    background: #727f7c;
+    animation-delay: 240ms;
+}
+
+.analytics-dots span:nth-child(3) {
+    background: #485654;
+    animation-delay: 480ms;
+}
+
+.analytics-note {
+    margin-top: 1.28em;
+    color: #777b7a;
+    font-size: max(14px, 1.5em);
+    line-height: 1.4;
+    letter-spacing: 0.015em;
+}
+
+@keyframes analytics-dot {
+    35% { background-color: #648a7e; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .analytics-dots span { animation: none; }
+}
+
+@media (max-width: 639px) {
+    .analytics { font-size: 12px; }
+
+    .analytics-card {
+        padding: 2.5rem 1.25rem;
+        border-radius: 2.25em;
+    }
+
+    .analytics-card::before,
+    .analytics-card::after {
+        width: 6em;
+        height: 6em;
+    }
+
+    .analytics-tile { width: 8em; height: 8em; }
+    .analytics-clock { width: 3.75em; height: 3.75em; }
+    .analytics-badge { margin-top: 1.75em; }
+
+    .analytics-title { font-size: clamp(25px, 6.4vw, 38px); }
+
+    .analytics-text {
+        font-size: 1rem;
+        letter-spacing: normal;
+    }
+
+    .analytics-dots { margin-top: 1.75rem; }
+    .analytics-dots span { width: 0.95em; height: 0.95em; }
+}

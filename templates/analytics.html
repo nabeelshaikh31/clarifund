@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}Analytics — Clarifund{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/analytics.css') }}" />
+{% endblock %}
+
+{% block content %}
+<div class="analytics">
+  <section class="analytics-card" aria-labelledby="analytics-title">
+    <div class="analytics-tile">
+      <svg
+        class="analytics-clock"
+        viewBox="0 0 80 80"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="7"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <circle cx="40" cy="40" r="35" />
+        <path d="M40 24v17l12 11" />
+      </svg>
+    </div>
+
+    <p class="analytics-badge">COMING SOON</p>
+
+    <h1 id="analytics-title" class="analytics-title">Advanced Analytics</h1>
+
+    <p class="analytics-text">
+      We're working on powerful insights and visualizations to help you
+      understand your spending patterns better.
+    </p>
+
+    <div class="analytics-dots" aria-hidden="true">
+      <span></span>
+      <span></span>
+      <span></span>
+    </div>
+
+    <p class="analytics-note">We're crafting something special</p>
+  </section>
+</div>
+{% endblock %}

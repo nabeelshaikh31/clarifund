@@ -90,6 +90,7 @@ pytest -s
 | `GET /login`                | Implemented — renders `login.html`    |
 | `GET /logout`               | Stub — Step 3                         |
 | `GET /profile`              | Implemented — renders `profile.html`  |
+| `GET /analytics`            | Implemented — coming soon page, login required |
 | `GET /expenses/add`         | Stub — Step 7                         |
 | `GET /expenses/<id>/edit`   | Stub — Step 8                         |
 | `GET /expenses/<id>/delete` | Stub — Step 9                         |
