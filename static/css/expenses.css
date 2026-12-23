@@ -1,0 +1,19 @@
+/* Add expense page only. Layout and form styles come from style.css. */
+
+.expense-cancel {
+    display: block;
+    width: fit-content;
+    margin: 0 auto;
+    font-size: 0.875rem;
+    color: var(--ink-muted);
+}
+
+.expense-cancel:hover {
+    color: var(--accent);
+    text-decoration: underline;
+}
+
+.form-section :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}

@@ -23,7 +23,7 @@
     --font-body: 'DM Sans', system-ui, sans-serif;
 
     --max-width: 1200px;
-    --auth-width: 440px;
+    --form-width: 440px;
 
     --radius-sm: 6px;
     --radius-md: 12px;
@@ -102,6 +102,12 @@ a { color: inherit; text-decoration: none; }
 
 .nav-links a { color: var(--ink-muted); transition: color 0.2s; }
 .nav-links a:hover { color: var(--ink); }
+
+.nav-links a.is-active {
+    color: var(--ink);
+    font-weight: 600;
+    box-shadow: 0 2px 0 var(--accent);
+}
 
 .nav-cta {
     background: var(--ink) !important;
@@ -369,10 +375,10 @@ a { color: inherit; text-decoration: none; }
 }
 
 /* ------------------------------------------------------------------ */
-/* Auth pages                                                          */
+/* Form pages                                                          */
 /* ------------------------------------------------------------------ */
 
-.auth-section {
+.form-section {
     min-height: calc(100vh - 60px - 100px);
     display: flex;
     align-items: center;
@@ -380,29 +386,29 @@ a { color: inherit; text-decoration: none; }
     padding: 3rem 2rem;
 }
 
-.auth-container {
+.form-container {
     width: 100%;
-    max-width: var(--auth-width);
+    max-width: var(--form-width);
 }
 
-.auth-header {
+.form-header {
     text-align: center;
     margin-bottom: 2rem;
 }
 
-.auth-title {
+.form-title {
     font-family: var(--font-display);
     font-size: 2rem;
     color: var(--ink);
     margin-bottom: 0.5rem;
 }
 
-.auth-subtitle {
+.form-subtitle {
     font-size: 0.9rem;
     color: var(--ink-muted);
 }
 
-.auth-card {
+.form-card {
     background: var(--paper-card);
     border: 1px solid var(--border);
     border-radius: var(--radius-md);
@@ -410,7 +416,7 @@ a { color: inherit; text-decoration: none; }
     margin-bottom: 1.5rem;
 }
 
-.auth-error {
+.form-error {
     background: var(--danger-light);
     color: var(--danger);
     border: 1px solid #f5c6c2;
@@ -420,7 +426,7 @@ a { color: inherit; text-decoration: none; }
     margin-bottom: 1.25rem;
 }
 
-.auth-success {
+.form-success {
     background: var(--accent-light);
     color: var(--accent);
     border: 1px solid var(--accent);
@@ -588,6 +594,11 @@ a { color: inherit; text-decoration: none; }
 }
 
 @media (max-width: 600px) {
-    .nav-links a:not(.nav-cta):not(.nav-user) { display: none; }
+    .nav-links a:not(.nav-cta):not(.nav-user):not(.nav-analytics) { display: none; }
+    .navbar { padding: 0 1rem; }
+    .nav-brand { margin-right: 0.75rem; }
+    .nav-links { min-width: 0; gap: 0.65rem; font-size: 0.8rem; white-space: nowrap; }
+    .nav-user { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+    .nav-cta { padding: 0.4rem 0.7rem; }
     .hero { padding: 3rem 1rem 2rem; }
 }

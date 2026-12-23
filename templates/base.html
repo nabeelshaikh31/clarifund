@@ -25,6 +25,13 @@
         </a>
         <div class="nav-links">
           {% if current_user %}
+          {% set on_analytics = request.endpoint == 'analytics' %}
+          <a
+            href="{{ url_for('analytics') }}"
+            class="nav-analytics{% if on_analytics %} is-active{% endif %}"
+            {% if on_analytics %}aria-current="page"{% endif %}
+            >Analytics</a
+          >
           <a href="{{ url_for('profile') }}" class="nav-user"
             >{{ current_user["name"] }}</a
           >

@@ -16,6 +16,8 @@ def client(tmp_path, monkeypatch):
     db.init_db()
     db.seed_db()
     app_module.app.config["TESTING"] = True
+    # CSRF has its own tests in test_csrf.py.
+    app_module.app.config["CSRF_ENABLED"] = False
     return app_module.app.test_client()
 
 

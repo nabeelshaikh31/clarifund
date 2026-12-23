@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block title %}Add expense — Clarifund{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/expenses.css') }}" />
+{% endblock %}
+
+{% block content %}
+<section class="form-section">
+  <div class="form-container">
+    <div class="form-header">
+      <h1 class="form-title">Add expense</h1>
+      <p class="form-subtitle">Record what you spent</p>
+    </div>
+
+    <div class="form-card">
+      {% for message in get_flashed_messages(category_filter=["error"]) %}
+      <div class="form-error" role="alert">{{ message }}</div>
+      {% endfor %}
+
+      <form method="post" action="{{ url_for('add_expense') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+        <div class="form-group">
+          <label for="amount">Amount (£)</label>
+          <input type="number" id="amount" name="amount" class="form-input"
+                 step="0.01" min="0.01" max="{{ max_amount }}" inputmode="decimal"
+                 value="{{ form.get('amount', '') }}" required autofocus />
+        </div>
+        <div class="form-group">
+          <label for="category">Category</label>
+          <select id="category" name="category" class="form-input" required>
+            <option value="">Choose a category</option>
+            {% for c in categories %}
+            <option value="{{ c }}" {% if form.get('category') == c %}selected{% endif %}>{{ c }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="date">Date</label>
+          <input type="date" id="date" name="date" class="form-input"
+                 value="{{ form.get('date', '') }}" required />
+        </div>
+        <div class="form-group">
+          <label for="description">Description (optional)</label>
+          <input type="text" id="description" name="description" class="form-input"
+                 maxlength="{{ max_description_length }}" value="{{ form.get('description', '') }}" />
+        </div>
+        <button type="submit" class="btn-submit">Add expense</button>
+      </form>
+    </div>
+
+    <a href="{{ url_for('profile') }}" class="expense-cancel">Cancel</a>
+  </div>
+</section>
+{% endblock %}

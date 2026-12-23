@@ -9,6 +9,7 @@
 .profile-header {
     display: flex;
     align-items: center;
+    flex-wrap: wrap;
     gap: 1rem;
     padding-bottom: 1.5rem;
     border-bottom: 1px solid var(--border);
@@ -36,11 +37,18 @@
     border-radius: 50%;
 }
 
+.profile-add { margin-left: auto; }
+
 .profile a:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 3px;
     border-radius: var(--radius-sm);
 }
+
+/* Flash messages */
+
+.profile > .form-success,
+.profile > .form-error { margin: 1.5rem 0 0; }
 
 /* Date filter */
 
