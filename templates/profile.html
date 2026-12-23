@@ -18,12 +18,18 @@ block head %}
         {{ user["email"] }} &middot; Member since {{ user["member_since"] }}
       </p>
     </div>
+    <a href="{{ url_for('add_expense') }}" class="btn-primary profile-add">Add expense</a>
   </header>
 
+  {% for category, message in get_flashed_messages(with_categories=true) %}
+  {% if category == "success" %}
+  <div class="form-success" role="status">{{ message }}</div>
+  {% else %}
+  <div class="form-error" role="alert">{{ message }}</div>
+  {% endif %}
+  {% endfor %}
+
   <section class="profile-filter" aria-label="Filter by date">
-    {% for message in get_flashed_messages(category_filter=["error"]) %}
-    <div class="auth-error" role="alert">{{ message }}</div>
-    {% endfor %}
 
     <div class="filter-bar">
       <ul class="filter-presets">

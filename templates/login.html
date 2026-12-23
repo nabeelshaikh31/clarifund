@@ -1,23 +1,24 @@
 {% extends "base.html" %} {% block title %}Sign in — Clarifund{% endblock %} {%
 block content %}
 
-<section class="auth-section">
-  <div class="auth-container">
-    <div class="auth-header">
-      <h1 class="auth-title">Welcome back</h1>
-      <p class="auth-subtitle">Sign in to your Clarifund account</p>
+<section class="form-section">
+  <div class="form-container">
+    <div class="form-header">
+      <h1 class="form-title">Welcome back</h1>
+      <p class="form-subtitle">Sign in to your Clarifund account</p>
     </div>
 
-    <div class="auth-card">
+    <div class="form-card">
       {% for message in get_flashed_messages(category_filter=["success"]) %}
-      <div class="auth-success">{{ message }}</div>
+      <div class="form-success">{{ message }}</div>
       {% endfor %}
 
       {% for message in get_flashed_messages(category_filter=["error"]) %}
-      <div class="auth-error">{{ message }}</div>
+      <div class="form-error">{{ message }}</div>
       {% endfor %}
 
       <form method="POST" action="{{ url_for('login') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
         <div class="form-group">
           <label for="email">Email address</label>
           <input

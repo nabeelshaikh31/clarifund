@@ -64,7 +64,7 @@ source venv/bin/activate          # Windows: venv\Scripts\activate
 pip install -r requirements.txt
 
 # Run dev server (port 5001)
-python app.py
+FLASK_DEBUG=1 python app.py       # without FLASK_DEBUG: no debugger or reload
 
 # Run all tests
 pytest
@@ -91,7 +91,7 @@ pytest -s
 | `GET /logout`               | Stub — Step 3                         |
 | `GET /profile`              | Implemented — renders `profile.html`  |
 | `GET /analytics`            | Implemented — coming soon page, login required |
-| `GET /expenses/add`         | Stub — Step 7                         |
+| `GET/POST /expenses/add`    | Implemented — add form, login required |
 | `GET /expenses/<id>/edit`   | Stub — Step 8                         |
 | `GET /expenses/<id>/delete` | Stub — Step 9                         |
 
