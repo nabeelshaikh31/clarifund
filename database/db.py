@@ -19,6 +19,9 @@ CATEGORIES = [
     "Other",
 ]
 
+# The largest id SQLite can store.
+MAX_ROW_ID = 2**63 - 1
+
 
 def get_db():
     conn = sqlite3.connect(DB_PATH)
@@ -30,8 +33,7 @@ def get_db():
 def init_db():
     conn = get_db()
     try:
-        conn.executescript(
-            """
+        conn.executescript("""
             CREATE TABLE IF NOT EXISTS users (
                 id            INTEGER PRIMARY KEY AUTOINCREMENT,
                 name          TEXT NOT NULL,
@@ -49,8 +51,7 @@ def init_db():
                 description TEXT,
                 created_at  TEXT DEFAULT (datetime('now'))
             );
-            """
-        )
+            """)
         conn.commit()
     finally:
         conn.close()
@@ -88,13 +89,41 @@ def create_expense(user_id, amount, category, expense_date, description):
         conn.close()
 
 
+def get_expense(expense_id, user_id):
+    """Return this user's expense row, or None if there is no such expense."""
+    # sqlite3 raises OverflowError for ids it cannot store.
+    if expense_id > MAX_ROW_ID:
+        return None
+    conn = get_db()
+    try:
+        return conn.execute(
+            "SELECT * FROM expenses WHERE id = ? AND user_id = ?",
+            (expense_id, user_id),
+        ).fetchone()
+    finally:
+        conn.close()
+
+
+def update_expense(expense_id, user_id, amount, category, expense_date, description):
+    """Update this user's expense and return the number of rows changed."""
+    conn = get_db()
+    try:
+        cursor = conn.execute(
+            "UPDATE expenses SET amount = ?, category = ?, date = ?, description = ? "
+            "WHERE id = ? AND user_id = ?",
+            (amount, category, expense_date, description, expense_id, user_id),
+        )
+        conn.commit()
+        return cursor.rowcount
+    finally:
+        conn.close()
+
+
 def get_user_by_email(email):
     """Return the users row for this email, or None if not registered."""
     conn = get_db()
     try:
-        return conn.execute(
-            "SELECT * FROM users WHERE email = ?", (email,)
-        ).fetchone()
+        return conn.execute("SELECT * FROM users WHERE email = ?", (email,)).fetchone()
     finally:
         conn.close()
 
@@ -103,9 +132,7 @@ def get_user_by_id(user_id):
     """Return the users row for this id, or None if it doesn't exist."""
     conn = get_db()
     try:
-        return conn.execute(
-            "SELECT * FROM users WHERE id = ?", (user_id,)
-        ).fetchone()
+        return conn.execute("SELECT * FROM users WHERE id = ?", (user_id,)).fetchone()
     finally:
         conn.close()
 
@@ -137,7 +164,13 @@ def seed_db():
             "INSERT INTO expenses (user_id, amount, category, date, description) "
             "VALUES (?, ?, ?, ?, ?)",
             [
-                (user_id, amount, category, today.replace(day=day).isoformat(), description)
+                (
+                    user_id,
+                    amount,
+                    category,
+                    today.replace(day=day).isoformat(),
+                    description,
+                )
                 for day, category, amount, description in samples
             ],
         )

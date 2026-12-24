@@ -92,7 +92,7 @@ pytest -s
 | `GET /profile`              | Implemented — renders `profile.html`  |
 | `GET /analytics`            | Implemented — coming soon page, login required |
 | `GET/POST /expenses/add`    | Implemented — add form, login required |
-| `GET /expenses/<id>/edit`   | Stub — Step 8                         |
+| `GET/POST /expenses/<id>/edit` | Implemented — edit form, login required, owner only |
 | `GET /expenses/<id>/delete` | Stub — Step 9                         |
 
 **Do not implement a stub route unless the active task explicitly targets that step.**

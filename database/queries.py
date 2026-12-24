@@ -49,7 +49,8 @@ def get_summary_stats(user_id, date_from=None, date_to=None):
             (user_id, *params),
         ).fetchone()
         top = conn.execute(
-            "SELECT category FROM expenses WHERE user_id = ?" + clause
+            "SELECT category FROM expenses WHERE user_id = ?"
+            + clause
             + " GROUP BY category ORDER BY SUM(amount) DESC, category ASC LIMIT 1",
             (user_id, *params),
         ).fetchone()
@@ -72,7 +73,7 @@ def get_recent_transactions(user_id, limit=10, date_from=None, date_to=None):
     conn = get_db()
     try:
         rows = conn.execute(
-            "SELECT date, description, category, amount FROM expenses "
+            "SELECT id, date, description, category, amount FROM expenses "
             "WHERE user_id = ?" + clause + " ORDER BY date DESC, id DESC LIMIT ?",
             (user_id, *params, limit),
         ).fetchall()
@@ -81,6 +82,7 @@ def get_recent_transactions(user_id, limit=10, date_from=None, date_to=None):
 
     return [
         {
+            "id": row["id"],
             "date": row["date"],
             "description": row["description"],
             "category": row["category"],
@@ -97,7 +99,8 @@ def get_category_breakdown(user_id, date_from=None, date_to=None):
     try:
         rows = conn.execute(
             "SELECT category, SUM(amount) AS total FROM expenses "
-            "WHERE user_id = ?" + clause
+            "WHERE user_id = ?"
+            + clause
             + " GROUP BY category ORDER BY total DESC, category ASC",
             (user_id, *params),
         ).fetchall()
