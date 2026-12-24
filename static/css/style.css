@@ -594,11 +594,10 @@ a { color: inherit; text-decoration: none; }
 }
 
 @media (max-width: 600px) {
-    .nav-links a:not(.nav-cta):not(.nav-user):not(.nav-analytics) { display: none; }
+    .nav-links a:not(.nav-cta):not(.nav-dashboard):not(.nav-analytics) { display: none; }
     .navbar { padding: 0 1rem; }
     .nav-brand { margin-right: 0.75rem; }
     .nav-links { min-width: 0; gap: 0.65rem; font-size: 0.8rem; white-space: nowrap; }
-    .nav-user { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
     .nav-cta { padding: 0.4rem 0.7rem; }
     .hero { padding: 3rem 1rem 2rem; }
 }

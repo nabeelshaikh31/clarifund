@@ -10,8 +10,8 @@
 <section class="form-section">
   <div class="form-container">
     <div class="form-header">
-      <h1 class="form-title">Add expense</h1>
-      <p class="form-subtitle">Record what you spent</p>
+      <h1 class="form-title">{% block heading %}Add expense{% endblock %}</h1>
+      <p class="form-subtitle">{% block subtitle %}Record what you spent{% endblock %}</p>
     </div>
 
     <div class="form-card">
@@ -19,7 +19,7 @@
       <div class="form-error" role="alert">{{ message }}</div>
       {% endfor %}
 
-      <form method="post" action="{{ url_for('add_expense') }}">
+      <form method="post" action="{% block form_action %}{{ url_for('add_expense') }}{% endblock %}">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
         <div class="form-group">
           <label for="amount">Amount (£)</label>
@@ -46,7 +46,7 @@
           <input type="text" id="description" name="description" class="form-input"
                  maxlength="{{ max_description_length }}" value="{{ form.get('description', '') }}" />
         </div>
-        <button type="submit" class="btn-submit">Add expense</button>
+        <button type="submit" class="btn-submit">{% block submit_label %}Add expense{% endblock %}</button>
       </form>
     </div>
 

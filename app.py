@@ -25,10 +25,12 @@ from database.db import (
     create_expense,
     create_user,
     get_db,
+    get_expense,
     get_user_by_email,
     get_user_by_id,
     init_db,
     seed_db,
+    update_expense,
 )
 
 app = Flask(__name__)
@@ -61,6 +63,7 @@ def inject_current_user():
 # CSRF protection and login guard                                     #
 # ------------------------------------------------------------------ #
 
+
 def csrf_token():
     """Return this session's CSRF token, creating it on first use."""
     if "csrf_token" not in session:
@@ -86,6 +89,7 @@ def login_required(view):
 
     The user is available to the view as g.user.
     """
+
     @wraps(view)
     def wrapped(*args, **kwargs):
         user_id = session.get("user_id")
@@ -103,6 +107,7 @@ def login_required(view):
 # ------------------------------------------------------------------ #
 # Date filter helpers                                                 #
 # ------------------------------------------------------------------ #
+
 
 def _parse_date(value):
     """Return value as YYYY-MM-DD text, or None if missing or malformed."""
@@ -157,6 +162,7 @@ def _date_presets(today):
 # Expense form helpers                                                #
 # ------------------------------------------------------------------ #
 
+
 def _parse_amount(value):
     """Return value as a float, or None if it isn't a valid expense amount."""
     # Decimal also accepts digit separators such as 1_000.
@@ -203,9 +209,22 @@ def _validate_expense(form):
     }, None
 
 
+def _render_expense_form(template, form, **extra):
+    """Render an expense form with the choices and limits it needs."""
+    return render_template(
+        template,
+        categories=CATEGORIES,
+        form=form,
+        max_amount=MAX_AMOUNT,
+        max_description_length=MAX_DESCRIPTION_LENGTH,
+        **extra,
+    )
+
+
 # ------------------------------------------------------------------ #
-# Routes                                                              #
+# Routes                                                             #
 # ------------------------------------------------------------------ #
+
 
 @app.route("/")
 def landing():
@@ -311,13 +330,35 @@ def add_expense():
     else:
         form = {"date": date.today().isoformat()}
 
-    return render_template(
-        "add_expense.html",
-        categories=CATEGORIES,
-        form=form,
-        max_amount=MAX_AMOUNT,
-        max_description_length=MAX_DESCRIPTION_LENGTH,
-    )
+    return _render_expense_form("add_expense.html", form)
+
+
+@app.route("/expenses/<int:id>/edit", methods=["GET", "POST"])
+@login_required
+def edit_expense(id):
+    user_id = session["user_id"]
+    expense = get_expense(id, user_id)
+    if expense is None:
+        abort(404)
+
+    if request.method == "POST":
+        values, error = _validate_expense(request.form)
+        if error is None:
+            if not update_expense(id, user_id, **values):
+                abort(404)
+            flash("Expense updated.", "success")
+            return redirect(url_for("profile"))
+        flash(error, "error")
+        form = request.form
+    else:
+        form = {
+            "amount": f"{expense['amount']:.2f}",
+            "category": expense["category"],
+            "date": expense["date"],
+            "description": expense["description"] or "",
+        }
+
+    return _render_expense_form("edit_expense.html", form, expense_id=id)
 
 
 @app.route("/terms")
@@ -334,15 +375,11 @@ def privacy():
 # Placeholder routes — students will implement these                  #
 # ------------------------------------------------------------------ #
 
+
 @app.route("/logout")
 def logout():
     session.clear()
     return redirect(url_for("landing"))
-
-
-@app.route("/expenses/<int:id>/edit")
-def edit_expense(id):
-    return "Edit expense — coming in Step 8"
 
 
 @app.route("/expenses/<int:id>/delete")

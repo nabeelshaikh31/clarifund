@@ -32,8 +32,12 @@
             {% if on_analytics %}aria-current="page"{% endif %}
             >Analytics</a
           >
-          <a href="{{ url_for('profile') }}" class="nav-user"
-            >{{ current_user["name"] }}</a
+          {% set on_dashboard = request.endpoint == 'profile' %}
+          <a
+            href="{{ url_for('profile') }}"
+            class="nav-dashboard{% if on_dashboard %} is-active{% endif %}"
+            {% if on_dashboard %}aria-current="page"{% endif %}
+            >Dashboard</a
           >
           <a href="{{ url_for('logout') }}" class="nav-cta">Sign out</a>
           {% else %}

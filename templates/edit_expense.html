@@ -1,0 +1,7 @@
+{% extends "add_expense.html" %}
+
+{% block title %}Edit expense — Clarifund{% endblock %}
+{% block heading %}Edit expense{% endblock %}
+{% block subtitle %}Correct what you recorded{% endblock %}
+{% block form_action %}{{ url_for('edit_expense', id=expense_id) }}{% endblock %}
+{% block submit_label %}Save changes{% endblock %}

@@ -24,6 +24,7 @@ def _add_expenses(user_id, items):
 # get_user_by_id                                                      #
 # ------------------------------------------------------------------ #
 
+
 def test_get_user_by_id_returns_profile_dict(client):
     user = get_user_by_id(1)
     assert user["name"] == "Demo User"
@@ -39,6 +40,7 @@ def test_get_user_by_id_missing_returns_none(client):
 # ------------------------------------------------------------------ #
 # get_summary_stats                                                   #
 # ------------------------------------------------------------------ #
+
 
 def test_seeded_user_summary(client):
     stats = get_summary_stats(1)
@@ -74,11 +76,12 @@ def test_summary_ignores_other_users_expenses(client):
 # get_recent_transactions                                             #
 # ------------------------------------------------------------------ #
 
+
 def test_transactions_newest_first_with_expected_keys(client):
     rows = get_recent_transactions(1)
     assert len(rows) == 8
     for row in rows:
-        assert set(row.keys()) == {"date", "description", "category", "amount"}
+        assert set(row.keys()) == {"id", "date", "description", "category", "amount"}
     dates = [r["date"] for r in rows]
     assert dates == sorted(dates, reverse=True)
     assert round(sum(r["amount"] for r in rows), 2) == 344.24
@@ -107,6 +110,7 @@ def test_transactions_exclude_other_users(client):
 # ------------------------------------------------------------------ #
 # get_category_breakdown                                              #
 # ------------------------------------------------------------------ #
+
 
 def test_seeded_user_breakdown(client):
     result = get_category_breakdown(1)

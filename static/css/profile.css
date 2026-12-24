@@ -231,9 +231,17 @@
 
 .expense-table .num {
     text-align: right;
-    padding-right: 0;
     font-variant-numeric: tabular-nums;
 }
+
+.expense-table .expense-actions {
+    text-align: right;
+    padding-right: 0;
+}
+
+.expense-edit { color: var(--accent); }
+
+.expense-edit:hover { text-decoration: underline; }
 
 /* Empty state */
 
@@ -296,7 +304,10 @@
         color: var(--ink-muted);
     }
 
-    .expense-table .num { text-align: left; }
+    .expense-table .num {
+        text-align: left;
+        padding-right: 0;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {
