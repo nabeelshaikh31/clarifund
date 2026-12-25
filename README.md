@@ -1,0 +1,81 @@
+# Clarifund
+
+Track every pound. Know where it goes. Clarifund is a lightweight personal expense tracker built with Flask and SQLite.
+
+## Live demo
+
+**https://clarifund.onrender.com**
+
+> **Loading slowly?** The demo runs on Render's free plan. If nobody has visited for 15 minutes the app is asleep, so the first page can take about a minute to load. Please wait rather than refresh repeatedly.
+>
+> Register to try it. Data is reset from time to time, so don't enter real information.
+
+## Screenshots
+
+**Dashboard**
+
+![Dashboard showing total spent, a category breakdown and recent expenses](docs/dashboard.png)
+
+**Landing page**
+
+![Landing page with the headline "Track every pound. Know where it goes."](docs/landing.png)
+
+## Features
+
+- Register, sign in and sign out
+- Add, edit and delete expenses
+- Seven colour-coded categories
+- Total spend, top category and a breakdown by category
+- Filter by this month, last 3 or 6 months, all time, or your own dates
+
+## Tech stack
+
+- **Backend:** Python, Flask, SQLite
+- **Frontend:** Jinja2 templates, plain CSS and JavaScript
+- **Testing:** pytest
+- **Hosting:** gunicorn on Render
+
+## Architecture
+
+```
+app.py          Routes, form validation, login and CSRF protection
+database/
+  db.py         Connection, schema, writes and record lookups
+  queries.py    Read queries for the profile page
+templates/      Jinja2 pages that share base.html
+static/         CSS and JavaScript
+tests/          pytest suite
+.claude/        Claude Code specs, commands, agents, hooks and skills
+```
+
+## Run locally
+
+You need Python 3.10 or newer.
+
+```bash
+git clone https://github.com/nabeelshaikh31/clarifund.git
+cd clarifund
+python3 -m venv venv
+source venv/bin/activate          # Windows: venv\Scripts\activate
+pip install -r requirements.txt
+FLASK_DEBUG=1 python app.py       # Windows PowerShell: $env:FLASK_DEBUG=1; python app.py
+```
+
+Open http://localhost:5001. A local run creates a sample account, `demo@clarifund.com` with password `demo123`. The live demo does not have it.
+
+## Tests
+
+```bash
+pytest
+```
+
+## Built with Claude Code
+
+I built Clarifund with [Claude Code](https://claude.com/claude-code), working feature by feature: **spec → build → test → review → ship**.
+
+- [`CLAUDE.md`](CLAUDE.md): the project rules Claude follows
+- [`.claude/specs/`](.claude/specs): a written spec for each feature
+- [`.claude/commands/`](.claude/commands): custom commands such as `/create-spec`, `/test-feature`, `/code-review-feature` and `/ship-feature`
+- [`.claude/agents/`](.claude/agents): subagents that write tests, run them, and review security and code quality
+- [`.claude/settings.json`](.claude/settings.json): hooks that format Python with black and block some destructive commands
+- [`.claude/skills/`](.claude/skills): a UI design skill
