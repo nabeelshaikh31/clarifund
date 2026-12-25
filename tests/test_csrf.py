@@ -34,7 +34,13 @@ def log_in(client):
 
 
 @pytest.mark.parametrize(
-    "path", ["/login", "/register", "/expenses/add", "/expenses/1/edit"]
+    "path", [
+        "/login",
+        "/register",
+        "/expenses/add",
+        "/expenses/1/edit",
+        "/expenses/1/delete",
+    ]
 )
 @pytest.mark.parametrize("extra", [{}, {"csrf_token": "wrong"}, {"csrf_token": "é"}])
 def test_post_without_valid_token_is_rejected(csrf_client, path, extra):

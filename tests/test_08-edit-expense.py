@@ -891,10 +891,9 @@ class TestProfile:
         assert [cell.get("colspan") for cell in parse(page).cells] == ["5"]
         assert edit_links(page) == []
 
-    def test_profile_has_no_delete_link_or_inline_edit_styles(self, client, expense_id):
+    def test_profile_has_no_inline_edit_styles(self, client, expense_id):
         page = get_html(client)
 
-        assert "/delete" not in page
         assert "<style" not in page
         (row,) = recent_rows(page)
         assert "style=" not in row[-1]

@@ -19,6 +19,15 @@
     --border: #e4e1da;
     --border-soft: #eeebe4;
 
+    /* One colour per expense category, muted to sit with the accents */
+    --category-food: var(--accent-2);
+    --category-transport: #2f5573;
+    --category-bills: #8f4a32;
+    --category-health: var(--accent);
+    --category-entertainment: #6b3a57;
+    --category-shopping: #4f8077;
+    --category-other: #8c857a;
+
     --font-display: 'DM Serif Display', Georgia, serif;
     --font-body: 'DM Sans', system-ui, sans-serif;
 

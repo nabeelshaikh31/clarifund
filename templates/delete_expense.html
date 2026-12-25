@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block title %}Delete expense — Clarifund{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/expenses.css') }}" />
+{% endblock %}
+
+{% block content %}
+<section class="form-section">
+  <div class="form-container">
+    <div class="form-header">
+      <h1 class="form-title">Delete expense</h1>
+      <p class="form-subtitle">This cannot be undone</p>
+    </div>
+
+    <div class="form-card">
+      <dl class="expense-summary">
+        <div>
+          <dt>Date</dt>
+          <dd>{{ expense["date"] }}</dd>
+        </div>
+        <div>
+          <dt>Category</dt>
+          <dd>{{ expense["category"] }}</dd>
+        </div>
+        <div>
+          <dt>Description</dt>
+          <dd>{{ expense["description"] or "—" }}</dd>
+        </div>
+        <div>
+          <dt>Amount</dt>
+          <dd>{{ expense["amount"]|gbp }}</dd>
+        </div>
+      </dl>
+
+      <form method="post" action="{{ url_for('delete_expense', id=expense['id']) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+        <button type="submit" class="btn-submit expense-confirm-delete">
+          Delete expense
+        </button>
+      </form>
+    </div>
+
+    <a href="{{ url_for('profile') }}" class="expense-cancel">Cancel</a>
+  </div>
+</section>
+{% endblock %}

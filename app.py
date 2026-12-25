@@ -24,6 +24,7 @@ from database.db import (
     CATEGORIES,
     create_expense,
     create_user,
+    delete_expense as delete_expense_row,
     get_db,
     get_expense,
     get_user_by_email,
@@ -82,6 +83,13 @@ def check_csrf_token():
     sent = request.form.get("csrf_token", "").encode()
     if not expected or not secrets.compare_digest(expected, sent):
         abort(400)
+
+
+@app.after_request
+def block_framing(response):
+    """Stop other pages loading Clarifund in a frame (clickjacking)."""
+    response.headers["X-Frame-Options"] = "DENY"
+    return response
 
 
 def login_required(view):
@@ -290,6 +298,12 @@ def login():
     return redirect(url_for("profile"))
 
 
+@app.route("/logout")
+def logout():
+    session.clear()
+    return redirect(url_for("landing"))
+
+
 @app.route("/profile")
 @login_required
 def profile():
@@ -361,6 +375,23 @@ def edit_expense(id):
     return _render_expense_form("edit_expense.html", form, expense_id=id)
 
 
+@app.route("/expenses/<int:id>/delete", methods=["GET", "POST"])
+@login_required
+def delete_expense(id):
+    user_id = session["user_id"]
+    expense = get_expense(id, user_id)
+    if expense is None:
+        abort(404)
+
+    if request.method == "POST":
+        if not delete_expense_row(id, user_id):
+            abort(404)
+        flash("Expense deleted.", "success")
+        return redirect(url_for("profile"))
+
+    return render_template("delete_expense.html", expense=expense)
+
+
 @app.route("/terms")
 def terms():
     return render_template("terms.html")
@@ -369,22 +400,6 @@ def terms():
 @app.route("/privacy")
 def privacy():
     return render_template("privacy.html")
-
-
-# ------------------------------------------------------------------ #
-# Placeholder routes — students will implement these                  #
-# ------------------------------------------------------------------ #
-
-
-@app.route("/logout")
-def logout():
-    session.clear()
-    return redirect(url_for("landing"))
-
-
-@app.route("/expenses/<int:id>/delete")
-def delete_expense(id):
-    return "Delete expense — coming in Step 9"
 
 
 if __name__ == "__main__":

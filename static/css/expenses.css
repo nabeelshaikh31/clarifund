@@ -1,4 +1,5 @@
-/* Add expense page only. Layout and form styles come from style.css. */
+/* Add, edit and delete expense pages only.
+   Layout and form styles come from style.css. */
 
 .expense-cancel {
     display: block;
@@ -17,3 +18,29 @@
     outline: 2px solid var(--accent);
     outline-offset: 2px;
 }
+
+/* Delete confirmation */
+
+.expense-summary {
+    margin-bottom: 1.25rem;
+}
+
+.expense-summary div {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.6rem 0;
+    border-bottom: 1px solid var(--border-soft);
+}
+
+.expense-summary dt { color: var(--ink-muted); }
+
+.expense-summary dd {
+    min-width: 0;
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+.btn-submit.expense-confirm-delete { background: var(--danger); }
+
+.btn-submit.expense-confirm-delete:hover { background: var(--ink); }
