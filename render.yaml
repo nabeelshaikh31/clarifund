@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: clarifund
+    runtime: python
+    plan: free
+    region: frankfurt
+    branch: main
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --preload --workers 2 --bind 0.0.0.0:$PORT
+    healthCheckPath: /
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.14.11
+      - key: SECRET_KEY
+        generateValue: true
+      - key: SEED_DEMO_USER
+        value: "0"

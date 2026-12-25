@@ -4,7 +4,8 @@ from datetime import date
 
 from werkzeug.security import generate_password_hash
 
-DB_PATH = os.path.join(
+# Set DB_PATH when deploying so the database lives on persistent storage.
+DB_PATH = os.environ.get("DB_PATH") or os.path.join(
     os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
     "expense_tracker.db",
 )
@@ -155,6 +156,10 @@ def get_user_by_id(user_id):
 
 
 def seed_db():
+    # The demo password is public, so deployments set SEED_DEMO_USER=0.
+    if os.environ.get("SEED_DEMO_USER") == "0":
+        return
+
     conn = get_db()
     try:
         if conn.execute("SELECT COUNT(*) FROM users").fetchone()[0] > 0:
