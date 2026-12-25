@@ -119,6 +119,23 @@ def update_expense(expense_id, user_id, amount, category, expense_date, descript
         conn.close()
 
 
+def delete_expense(expense_id, user_id):
+    """Delete this user's expense and return the number of rows removed."""
+    # sqlite3 raises OverflowError for ids it cannot store.
+    if expense_id > MAX_ROW_ID:
+        return 0
+    conn = get_db()
+    try:
+        cursor = conn.execute(
+            "DELETE FROM expenses WHERE id = ? AND user_id = ?",
+            (expense_id, user_id),
+        )
+        conn.commit()
+        return cursor.rowcount
+    finally:
+        conn.close()
+
+
 def get_user_by_email(email):
     """Return the users row for this email, or None if not registered."""
     conn = get_db()

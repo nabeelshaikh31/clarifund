@@ -89,7 +89,7 @@ block head %}
     <h2>Where your money goes</h2>
     <ul class="category-list">
       {% for c in categories %}
-      <li class="category-row">
+      <li class="category-row category-{{ c['name']|lower }}">
         <span class="category-name">{{ c["name"] }}</span>
         <span class="category-amount">{{ c["amount"]|gbp }}</span>
         <span
@@ -120,16 +120,25 @@ block head %}
         {% for e in transactions %}
         <tr>
           <td data-label="Date">{{ e["date"] }}</td>
-          <td data-label="Category">{{ e["category"] }}</td>
+          <td data-label="Category" class="category-cell category-{{ e['category']|lower }}">{{ e["category"] }}</td>
           <td data-label="Description">{{ e["description"] or "—" }}</td>
           <td data-label="Amount" class="num">{{ e["amount"]|gbp }}</td>
           <td data-label="Actions" class="expense-actions">
-            <a
-              href="{{ url_for('edit_expense', id=e['id']) }}"
-              class="expense-edit"
-              aria-label="Edit {{ e['category'] }} expense of {{ e['amount']|gbp }} on {{ e['date'] }}"
-              >Edit</a
-            >
+            {% set row_name = e['category'] ~ ' expense of ' ~ (e['amount']|gbp) ~ ' on ' ~ e['date'] %}
+            <span class="expense-links">
+              <a
+                href="{{ url_for('edit_expense', id=e['id']) }}"
+                class="expense-edit"
+                aria-label="Edit {{ row_name }}"
+                >Edit</a
+              >
+              <a
+                href="{{ url_for('delete_expense', id=e['id']) }}"
+                class="expense-delete"
+                aria-label="Delete {{ row_name }}"
+                >Delete</a
+              >
+            </span>
           </td>
         </tr>
         {% else %}
