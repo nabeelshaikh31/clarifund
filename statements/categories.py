@@ -27,6 +27,9 @@ CATEGORY_KEYWORDS = (
     ("Health", "pharmacy boots superdrug dentist dental optician gym"),
     ("Entertainment", "netflix spotify cinema odeon vue disney steam theatre"),
     ("Shopping", "amazon argos ikea primark zara h&m asos currys john_lewis decathlon"),
+    ("Investment", "vanguard trading_212 freetrade moneybox hargreaves_lansdown"),
+    ("Charity", "oxfam unicef justgiving cancer_research british_heart red_cross"),
+    ("Travel", "ryanair easyjet british_airways airbnb booking.com expedia hotel"),
 )
 
 # Paying one of these off is not new spending if the card's own statement is

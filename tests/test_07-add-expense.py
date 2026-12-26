@@ -304,7 +304,7 @@ class TestForm:
         assert "required" in category
         assert option_value(options[0]) == ""
         assert options[0]["text"] == "Choose a category"
-        assert len(db.CATEGORIES) == 7
+        assert len(db.CATEGORIES) == 11
         assert [option_value(o) for o in options[1:]] == db.CATEGORIES
         assert selected_category(page) == "", "No category is preselected"
 
