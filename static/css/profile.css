@@ -37,7 +37,12 @@
     border-radius: 50%;
 }
 
-.profile-add { margin-left: auto; }
+.profile-add {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-left: auto;
+}
 
 .profile a:focus-visible {
     outline: 2px solid var(--accent);
@@ -150,7 +155,7 @@
 
 .profile-columns {
     display: grid;
-    grid-template-columns: 2fr 3fr;
+    grid-template-columns: 1fr 2fr;
     gap: 1.5rem;
     align-items: start;
     margin-top: 2.5rem;
@@ -255,6 +260,8 @@
     border-bottom: 1px solid var(--border-soft);
 }
 
+.expense-table td[data-label="Date"] { white-space: nowrap; }
+
 /* Text without spaces, such as a pasted link, must not widen the table. */
 .expense-table td[data-label="Description"] { overflow-wrap: anywhere; }
 
@@ -268,7 +275,14 @@
     padding-right: 0;
 }
 
-.expense-edit { color: var(--accent); }
+.expense-edit,
+.expense-repayment { color: var(--accent); }
+
+.repaid-line {
+    display: block;
+    color: var(--ink-muted);
+    font-size: 0.75rem;
+}
 
 .expense-links {
     display: inline-flex;
@@ -278,6 +292,7 @@
 .expense-delete { color: var(--danger); }
 
 .expense-edit:hover,
+.expense-repayment:hover,
 .expense-delete:hover { text-decoration: underline; }
 
 /* Empty state */

@@ -81,7 +81,14 @@ def test_transactions_newest_first_with_expected_keys(client):
     rows = get_recent_transactions(1)
     assert len(rows) == 8
     for row in rows:
-        assert set(row.keys()) == {"id", "date", "description", "category", "amount"}
+        assert set(row.keys()) == {
+            "id",
+            "date",
+            "description",
+            "category",
+            "amount",
+            "repaid",
+        }
     dates = [r["date"] for r in rows]
     assert dates == sorted(dates, reverse=True)
     assert round(sum(r["amount"] for r in rows), 2) == 344.24

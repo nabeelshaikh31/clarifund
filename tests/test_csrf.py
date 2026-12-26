@@ -40,6 +40,10 @@ def log_in(client):
         "/expenses/add",
         "/expenses/1/edit",
         "/expenses/1/delete",
+        "/expenses/1/repayments",
+        "/expenses/1/repayments/1/delete",
+        "/expenses/upload",
+        "/expenses/upload/save",
     ]
 )
 @pytest.mark.parametrize("extra", [{}, {"csrf_token": "wrong"}, {"csrf_token": "é"}])

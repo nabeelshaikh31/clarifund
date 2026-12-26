@@ -13,7 +13,8 @@ clarifund/
 ├── app.py              # All routes — single file, no blueprints
 ├── database/
 │   ├── db.py           # SQLite helpers: get_db(), init_db(), seed_db()
-│   └── queries.py      # Read-only query helpers for /profile (no Flask imports)
+│   └── queries.py      # Read-only query helpers (no Flask imports)
+├── statements/         # Statement upload: read, parse, suggest (no Flask or DB imports)
 ├── templates/
 │   ├── base.html       # Shared layout — all templates must extend this
 │   └── *.html          # One template per page
@@ -30,6 +31,7 @@ clarifund/
 
 - New routes → `app.py` only, no blueprints
 - DB logic → `database/db.py` (connection, schema, writes) or `database/queries.py` (read helpers for the profile page), never inline in routes
+- Statement reading and parsing → `statements/`, which must not import Flask or `database`
 - New pages → new `.html` file extending `base.html`
 - Page-specific styles → new `.css` file, not inline `<style>` tags
 
@@ -62,6 +64,7 @@ clarifund/
 python -m venv venv
 source venv/bin/activate          # Windows: venv\Scripts\activate
 pip install -r requirements.txt
+brew install tesseract            # needed to read screenshots (statement upload)
 
 # Run dev server (port 5001)
 FLASK_DEBUG=1 python app.py       # without FLASK_DEBUG: no debugger or reload
@@ -94,6 +97,10 @@ pytest -s
 | `GET/POST /expenses/add`    | Implemented — add form, login required |
 | `GET/POST /expenses/<id>/edit` | Implemented — edit form, login required, owner only |
 | `GET/POST /expenses/<id>/delete` | Implemented — confirm then delete, login required, owner only |
+| `GET/POST /expenses/upload`   | Implemented — upload a statement and review it, login required |
+| `POST /expenses/upload/save`  | Implemented — saves the reviewed rows, login required |
+| `GET/POST /expenses/<id>/repayments` | Implemented — list and add repayments, login required, owner only |
+| `POST /expenses/<id>/repayments/<repayment_id>/delete` | Implemented — remove a repayment, login required, owner only |
 
 **Do not implement a stub route unless the active task explicitly targets that step.**
 
@@ -105,6 +112,8 @@ pytest -s
 - **Never hardcode URLs** in templates — always use `url_for()`
 - **Never put DB logic in route functions** — it belongs in `database/db.py`
 - **Never install new packages** mid-feature without flagging it — keep `requirements.txt` in sync
+- **Totals are net of repayments** — spending queries subtract the `repayments` table; `expenses.amount` stays the amount paid
+- **Never commit a real bank statement** — tests use made-up names and figures
 - **Never use JS frameworks** — the frontend is intentionally vanilla
 - **`database/db.py` is currently empty** — do not assume helpers exist until the step that implements them
 - **FK enforcement is manual** — SQLite foreign keys are off by default; `get_db()` must run `PRAGMA foreign_keys = ON` on every connection

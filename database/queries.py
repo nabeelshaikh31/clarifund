@@ -1,8 +1,19 @@
-"""Read-only query helpers for the profile page. No Flask imports."""
+"""Read-only query helpers. No Flask imports.
+
+An expense's cost to the user is its amount less what others have paid back.
+Totals use that net cost, in the expense's own category and month.
+"""
 
 from datetime import datetime
 
 from database.db import get_db
+
+# What has been paid back on the expense in the surrounding query.
+_REPAID = (
+    "(SELECT COALESCE(SUM(r.amount), 0) FROM repayments r "
+    "WHERE r.expense_id = expenses.id)"
+)
+_NET_TOTAL = "ROUND(COALESCE(SUM(amount - " + _REPAID + "), 0), 2)"
 
 
 def _date_filter(date_from, date_to):
@@ -44,37 +55,46 @@ def get_summary_stats(user_id, date_from=None, date_to=None):
     conn = get_db()
     try:
         totals = conn.execute(
-            "SELECT COALESCE(SUM(amount), 0) AS total, COUNT(*) AS cnt "
+            "SELECT " + _NET_TOTAL + " AS total, COUNT(*) AS cnt "
             "FROM expenses WHERE user_id = ?" + clause,
             (user_id, *params),
         ).fetchone()
         top = conn.execute(
-            "SELECT category FROM expenses WHERE user_id = ?"
+            "SELECT category, "
+            + _NET_TOTAL
+            + " AS total FROM expenses WHERE user_id = ?"
             + clause
-            + " GROUP BY category ORDER BY SUM(amount) DESC, category ASC LIMIT 1",
+            + " GROUP BY category HAVING total > 0"
+            + " ORDER BY total DESC, category ASC LIMIT 1",
             (user_id, *params),
         ).fetchone()
     finally:
         conn.close()
 
-    if totals["cnt"] == 0 or top is None:
+    if totals["cnt"] == 0:
         return {"total_spent": 0, "transaction_count": 0, "top_category": "—"}
 
     return {
         "total_spent": float(totals["total"]),
         "transaction_count": totals["cnt"],
-        "top_category": top["category"],
+        "top_category": top["category"] if top else "—",
     }
 
 
 def get_recent_transactions(user_id, limit=10, date_from=None, date_to=None):
-    """Return the user's newest expenses as a list of dicts."""
+    """Return the user's newest expenses as a list of dicts.
+
+    amount is what was paid; repaid is how much of it has come back.
+    """
     clause, params = _date_filter(date_from, date_to)
     conn = get_db()
     try:
         rows = conn.execute(
-            "SELECT id, date, description, category, amount FROM expenses "
-            "WHERE user_id = ?" + clause + " ORDER BY date DESC, id DESC LIMIT ?",
+            "SELECT id, date, description, category, amount, "
+            + _REPAID
+            + " AS repaid FROM expenses WHERE user_id = ?"
+            + clause
+            + " ORDER BY date DESC, id DESC LIMIT ?",
             (user_id, *params, limit),
         ).fetchall()
     finally:
@@ -87,6 +107,7 @@ def get_recent_transactions(user_id, limit=10, date_from=None, date_to=None):
             "description": row["description"],
             "category": row["category"],
             "amount": row["amount"],
+            "repaid": round(row["repaid"], 2),
         }
         for row in rows
     ]
@@ -98,10 +119,11 @@ def get_category_breakdown(user_id, date_from=None, date_to=None):
     conn = get_db()
     try:
         rows = conn.execute(
-            "SELECT category, SUM(amount) AS total FROM expenses "
-            "WHERE user_id = ?"
+            "SELECT category, "
+            + _NET_TOTAL
+            + " AS total FROM expenses WHERE user_id = ?"
             + clause
-            + " GROUP BY category ORDER BY total DESC, category ASC",
+            + " GROUP BY category HAVING total > 0 ORDER BY total DESC, category ASC",
             (user_id, *params),
         ).fetchall()
     finally:
@@ -121,3 +143,45 @@ def get_category_breakdown(user_id, date_from=None, date_to=None):
     ]
     breakdown[0]["pct"] += 100 - sum(item["pct"] for item in breakdown)
     return breakdown
+
+
+def get_expense_history(user_id):
+    """Return every expense of the user's, newest first, with its repaid total."""
+    conn = get_db()
+    try:
+        rows = conn.execute(
+            "SELECT id, date, amount, description, category, "
+            + _REPAID
+            + " AS repaid FROM expenses WHERE user_id = ? "
+            "ORDER BY date DESC, id DESC",
+            (user_id,),
+        ).fetchall()
+    finally:
+        conn.close()
+    return [dict(row) for row in rows]
+
+
+def get_repayment_history(user_id):
+    """Return the date and amount of every repayment the user has recorded."""
+    conn = get_db()
+    try:
+        rows = conn.execute(
+            "SELECT date, amount FROM repayments WHERE user_id = ?", (user_id,)
+        ).fetchall()
+    finally:
+        conn.close()
+    return [dict(row) for row in rows]
+
+
+def get_repayments(expense_id, user_id):
+    """Return the repayments on one of the user's expenses, oldest first."""
+    conn = get_db()
+    try:
+        rows = conn.execute(
+            "SELECT id, amount, date, description FROM repayments "
+            "WHERE expense_id = ? AND user_id = ? ORDER BY date, id",
+            (expense_id, user_id),
+        ).fetchall()
+    finally:
+        conn.close()
+    return [dict(row) for row in rows]

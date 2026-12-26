@@ -1,5 +1,6 @@
 import calendar
 import os
+import re
 import secrets
 import sqlite3
 from datetime import date, datetime, timedelta
@@ -22,16 +23,28 @@ from werkzeug.security import check_password_hash
 from database import queries
 from database.db import (
     CATEGORIES,
+    AlreadySavedError,
+    RepaymentError,
+    add_repayment,
     create_expense,
     create_user,
     delete_expense as delete_expense_row,
+    delete_repayment,
     get_db,
     get_expense,
     get_user_by_email,
     get_user_by_id,
     init_db,
+    save_statement,
     seed_db,
     update_expense,
+)
+from statements import (
+    CHECK_STATUSES,
+    StatementError,
+    read_statement,
+    read_statement_isolated,
+    review,
 )
 
 app = Flask(__name__)
@@ -40,9 +53,22 @@ app = Flask(__name__)
 app.secret_key = os.environ.get("SECRET_KEY") or secrets.token_hex(32)
 app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 app.config["CSRF_ENABLED"] = True
+MAX_UPLOAD_MB = 5
+app.config["MAX_CONTENT_LENGTH"] = MAX_UPLOAD_MB * 1024 * 1024
+# Read uploaded files in a separate process. Tests turn this off so they can
+# patch the reading code.
+app.config["ISOLATE_STATEMENT_READING"] = True
 
 MAX_AMOUNT = 1_000_000
 MAX_DESCRIPTION_LENGTH = 200
+MAX_STATEMENT_ROWS = 150
+# What an incoming amount repays: a row of this upload or a saved expense.
+REPAYMENT_TARGET = re.compile(r"(new|saved):(\d{1,18})", re.ASCII)
+UPLOAD_ID = re.compile(r"[0-9a-f]{32}")
+MAX_ERRORS_SHOWN = 5
+ALREADY_SAVED = (
+    "That statement was already saved, or the page is out of date. Upload it again."
+)
 
 with app.app_context():
     init_db()
@@ -230,6 +256,114 @@ def _render_expense_form(template, form, **extra):
 
 
 # ------------------------------------------------------------------ #
+# Statement upload helpers                                            #
+# ------------------------------------------------------------------ #
+
+
+def _render_upload_form(status=200):
+    page = render_template("upload_statement.html", max_mb=MAX_UPLOAD_MB)
+    return page, status
+
+
+def _review_meta(form):
+    """Return the facts about an upload that travel with its review form."""
+    status = form.get("check_status")
+    return {
+        "upload_id": form.get("upload_id", ""),
+        "single_amount": form.get("single_amount") == "1",
+        "check_status": status if status in CHECK_STATUSES else "unchecked",
+        "check_date": _parse_date(form.get("check_date")) or "",
+    }
+
+
+def _render_review(rows, meta, start_at_summary=False):
+    user_id = session["user_id"]
+    view = review.build_view(
+        rows,
+        queries.get_expense_history(user_id),
+        queries.get_repayment_history(user_id),
+    )
+    return render_template(
+        "review_statement.html",
+        categories=CATEGORIES,
+        skip=review.SKIP,
+        meta=meta,
+        start_at_summary=start_at_summary,
+        max_description_length=MAX_DESCRIPTION_LENGTH,
+        **view,
+    )
+
+
+def _validate_repayment(amount, day, note):
+    """Return (values, None) for a valid repayment, or (None, error message)."""
+    amount, day, note = _parse_amount(amount), _parse_date(day), note.strip()
+    if amount is None:
+        return None, "Enter an amount above £0, with up to 2 decimal places."
+    if day is None:
+        return None, "Enter a valid date."
+    if len(note) > MAX_DESCRIPTION_LENGTH:
+        return None, f"Note must be {MAX_DESCRIPTION_LENGTH} characters or fewer."
+    return {"amount": amount, "repaid_date": day, "description": note or None}, None
+
+
+def _validate_statement(rows):
+    """Return (expenses, repayments, errors) for the reviewed rows."""
+    expenses, repayments, errors = [], [], []
+    kept = {
+        number
+        for number, row in enumerate(rows)
+        if row["kind"] == "out" and row["choice"] != review.SKIP
+    }
+
+    for number, row in enumerate(rows):
+        name = f"{row['payee']} ({row['date']})"
+        if number in kept:
+            values, error = _validate_expense({**row, "category": row["choice"]})
+            if error:
+                errors.append(f"{name}: {error}")
+            else:
+                expenses.append({**values, "row": number})
+        elif row["kind"] == "in" and row["choice"]:
+            target = REPAYMENT_TARGET.fullmatch(row["choice"])
+            values, error = _validate_repayment(
+                row["amount"], row["date"], row["description"]
+            )
+            if target is None:
+                errors.append(f"{name}: choose what this repays.")
+            elif target[1] == "new" and int(target[2]) not in kept:
+                errors.append(f"{name}: it repays a payment that isn't being saved.")
+            elif error:
+                errors.append(f"{name}: {error}")
+            else:
+                repayments.append({**values, "target": (target[1], int(target[2]))})
+
+    return expenses, repayments, errors
+
+
+def _plural(count, noun):
+    return f"{count} {noun}{'' if count == 1 else 's'}"
+
+
+def _saved_message(result):
+    added = [
+        _plural(result[key], noun)
+        for key, noun in (("expenses", "expense"), ("repayments", "repayment"))
+        if result[key]
+    ]
+    message = f"{' and '.join(added)} added."
+    if result["capped"]:
+        message += (
+            f" {_plural(result['capped'], 'repayment')} recorded only up to "
+            "what was outstanding."
+        )
+    return message
+
+
+def _repaid_pence(repayments):
+    return sum(round(r["amount"] * 100) for r in repayments)
+
+
+# ------------------------------------------------------------------ #
 # Routes                                                             #
 # ------------------------------------------------------------------ #
 
@@ -358,6 +492,13 @@ def edit_expense(id):
     if request.method == "POST":
         values, error = _validate_expense(request.form)
         if error is None:
+            repaid = _repaid_pence(queries.get_repayments(id, user_id))
+            if round(values["amount"] * 100) < repaid:
+                error = (
+                    f"{format_gbp(repaid / 100)} has been repaid on this expense, "
+                    "so the amount can't be lower than that."
+                )
+        if error is None:
             if not update_expense(id, user_id, **values):
                 abort(404)
             flash("Expense updated.", "success")
@@ -389,7 +530,149 @@ def delete_expense(id):
         flash("Expense deleted.", "success")
         return redirect(url_for("profile"))
 
-    return render_template("delete_expense.html", expense=expense)
+    return render_template(
+        "delete_expense.html",
+        expense=expense,
+        repayment_count=len(queries.get_repayments(id, user_id)),
+    )
+
+
+@app.route("/expenses/<int:id>/repayments", methods=["GET", "POST"])
+@login_required
+def expense_repayments(id):
+    user_id = session["user_id"]
+    expense = get_expense(id, user_id)
+    if expense is None:
+        abort(404)
+
+    repayments = queries.get_repayments(id, user_id)
+    repaid = _repaid_pence(repayments)
+    outstanding = (round(expense["amount"] * 100) - repaid) / 100
+    form = {"date": date.today().isoformat()}
+
+    if request.method == "POST":
+        form = request.form
+        values, error = _validate_repayment(
+            form.get("amount", ""), form.get("date"), form.get("description", "")
+        )
+        if error is None and not add_repayment(user_id, id, **values):
+            error = f"Only {format_gbp(outstanding)} outstanding."
+
+        if error is None:
+            flash("Repayment added.", "success")
+            return redirect(url_for("expense_repayments", id=id))
+        flash(error, "error")
+
+    return render_template(
+        "repayments.html",
+        expense=expense,
+        repayments=repayments,
+        repaid=repaid / 100,
+        outstanding=outstanding,
+        form=form,
+        max_description_length=MAX_DESCRIPTION_LENGTH,
+    )
+
+
+@app.route("/expenses/<int:id>/repayments/<int:repayment_id>/delete", methods=["POST"])
+@login_required
+def remove_repayment(id, repayment_id):
+    if not delete_repayment(repayment_id, id, session["user_id"]):
+        abort(404)
+    flash("Repayment removed.", "success")
+    return redirect(url_for("expense_repayments", id=id))
+
+
+@app.route("/expenses/upload", methods=["GET", "POST"])
+@login_required
+def upload_statement():
+    if request.method == "POST":
+        file = request.files.get("statement")
+        if file is None or not file.filename:
+            flash("Choose a file to upload.", "error")
+            return _render_upload_form()
+        read = (
+            read_statement_isolated
+            if app.config["ISOLATE_STATEMENT_READING"]
+            else read_statement
+        )
+        try:
+            statement = read(file.read(), date.today())
+        except StatementError as error:
+            flash(str(error), "error")
+            return _render_upload_form()
+        if len(statement.transactions) > MAX_STATEMENT_ROWS:
+            flash(
+                f"That statement has more than {MAX_STATEMENT_ROWS} transactions. "
+                "Upload it in smaller parts.",
+                "error",
+            )
+            return _render_upload_form()
+
+        meta = {
+            # Lets this review be saved once, so going Back cannot add it twice.
+            "upload_id": secrets.token_hex(16),
+            "single_amount": statement.single_amount,
+            "check_status": statement.check.status,
+            "check_date": (
+                statement.check.date.isoformat() if statement.check.date else ""
+            ),
+        }
+        rows = review.rows_from_statement(statement, MAX_DESCRIPTION_LENGTH)
+        return _render_review(rows, meta)
+
+    return _render_upload_form()
+
+
+@app.route("/expenses/upload/save", methods=["POST"])
+@login_required
+def save_upload():
+    form = request.form
+    if not UPLOAD_ID.fullmatch(form.get("upload_id", "")):
+        flash(ALREADY_SAVED, "error")
+        return redirect(url_for("upload_statement"))
+
+    rows = review.rows_from_form(form, MAX_STATEMENT_ROWS)
+    if not rows or len(rows) > MAX_STATEMENT_ROWS:
+        abort(400)
+    meta = _review_meta(form)
+
+    if form.get("action") == "swap" and meta["single_amount"]:
+        meta.update(check_status="unchecked", check_date="")
+        return _render_review(review.swap_direction(rows), meta)
+
+    expenses, repayments, errors = _validate_statement(rows)
+    if not errors and not expenses and not repayments:
+        errors = ["Nothing is marked to be saved."]
+    if not errors:
+        try:
+            result = save_statement(
+                session["user_id"], expenses, repayments, meta["upload_id"]
+            )
+        except RepaymentError as error:
+            errors = [str(error)]
+        except AlreadySavedError:
+            flash(ALREADY_SAVED, "error")
+            return redirect(url_for("upload_statement"))
+    if errors:
+        for message in errors[:MAX_ERRORS_SHOWN]:
+            flash(message, "error")
+        if len(errors) > MAX_ERRORS_SHOWN:
+            flash(f"And {len(errors) - MAX_ERRORS_SHOWN} more to fix.", "error")
+        return _render_review(rows, meta, start_at_summary=True)
+
+    flash(_saved_message(result), "success")
+    return redirect(
+        url_for("profile", date_from=min(result["dates"]), date_to=max(result["dates"]))
+    )
+
+
+@app.errorhandler(413)
+def upload_too_large(error):
+    if request.endpoint != "upload_statement":
+        return error
+    flash(f"That file is too big. The limit is {MAX_UPLOAD_MB} MB.", "error")
+    return _render_upload_form(413)
 
 
 @app.route("/terms")
