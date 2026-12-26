@@ -10,7 +10,7 @@ Track every pound. Know where it goes. Clarifund is a lightweight personal expen
 >
 > Register to try it. Data is reset from time to time, so don't enter real information.
 
-> **Not on the live demo yet:** statement upload, repayments and the scrolling list of all expenses are newer than the deployed version, so you won't see them there until the next redeploy. To try them now, [run Clarifund locally](#run-locally). After that redeploy, PDF uploads will work but PNG and JPEG uploads will not, because the current Render setup does not install Tesseract.
+> **Uploading on the live demo:** PDFs take a few seconds. Screenshots are slow on the free plan: a phone-sized one takes about 20 seconds, and very large ones are refused for taking too long, so crop to the transactions or use a PDF. Now and then a request stalls; reload the page and try again.
 
 ## Screenshots
 
@@ -39,7 +39,7 @@ Track every pound. Know where it goes. Clarifund is a lightweight personal expen
 - **Backend:** Python, Flask, SQLite
 - **Frontend:** Jinja2 templates, plain CSS and JavaScript
 - **Testing:** pytest
-- **Hosting:** gunicorn on Render
+- **Hosting:** Docker and gunicorn on Render
 
 ## Architecture
 
