@@ -29,7 +29,7 @@ Track every pound. Know where it goes. Clarifund is a lightweight personal expen
 - Add, edit and delete expenses
 - Upload a bank or card statement (PDF, PNG or JPEG), categorise each payee, and review before saving
 - Record money paid back to you, so totals show what you actually spent
-- Seven colour-coded categories
+- Eleven colour-coded categories
 - Total spend, top category and a breakdown by category
 - Scroll through every expense in the selected period
 - Filter by this month, last 3 or 6 months, all time, or your own dates

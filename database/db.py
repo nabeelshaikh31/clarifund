@@ -17,6 +17,10 @@ CATEGORIES = [
     "Health",
     "Entertainment",
     "Shopping",
+    "Investment",
+    "Charity",
+    "Family",
+    "Travel",
     "Other",
 ]
 

@@ -623,7 +623,7 @@ class TestUpload:
         "changes",
         [
             {"choice-2": ""},
-            {"choice-2": "Travel"},
+            {"choice-2": "Gambling"},
             {"amount-2": "-1"},
             {"amount-2": "nan"},
             {"date-2": "someday"},
@@ -2338,7 +2338,13 @@ class TestSuggestionsAndWarnings:
 
     @pytest.mark.parametrize(
         "payee, category",
-        [("TFL TRAVEL", "Transport"), ("NETFLIX", "Entertainment")],
+        [
+            ("TFL TRAVEL", "Transport"),
+            ("NETFLIX", "Entertainment"),
+            ("VANGUARD", "Investment"),
+            ("OXFAM SHOP", "Charity"),
+            ("RYANAIR", "Travel"),
+        ],
     )
     def test_keyword_suggestion(self, payee, category):
         assert suggest_category(payee, []) == category
