@@ -10,11 +10,13 @@ Track every pound. Know where it goes. Clarifund is a lightweight personal expen
 >
 > Register to try it. Data is reset from time to time, so don't enter real information.
 
+> **Not on the live demo yet:** statement upload, repayments and the scrolling list of all expenses are newer than the deployed version, so you won't see them there until the next redeploy. To try them now, [run Clarifund locally](#run-locally). After that redeploy, PDF uploads will work but PNG and JPEG uploads will not, because the current Render setup does not install Tesseract.
+
 ## Screenshots
 
 **Dashboard**
 
-![Dashboard showing total spent, a category breakdown and recent expenses](docs/dashboard.png)
+![Dashboard showing the Upload statement button, total spent, a category breakdown and recent expenses with repayments](docs/dashboard.png)
 
 **Landing page**
 
@@ -28,6 +30,7 @@ Track every pound. Know where it goes. Clarifund is a lightweight personal expen
 - Record money paid back to you, so totals show what you actually spent
 - Seven colour-coded categories
 - Total spend, top category and a breakdown by category
+- Scroll through every expense in the selected period
 - Filter by this month, last 3 or 6 months, all time, or your own dates
 
 ## Tech stack
