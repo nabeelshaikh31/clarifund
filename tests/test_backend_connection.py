@@ -134,9 +134,9 @@ def test_seeded_user_breakdown(client):
 def test_breakdown_rounding_remainder_goes_to_largest(client):
     user_id = db.create_user("Round", "round@clarifund.com", "pw12345")
     # Three equal thirds round to 33 each (99); the missing 1 goes to the first.
-    _add_expenses(user_id, [("Food", 10.0), ("Bills", 10.0), ("Travel", 10.0)])
+    _add_expenses(user_id, [("Food", 10.0), ("Bills", 10.0), ("Holiday", 10.0)])
     result = get_category_breakdown(user_id)
-    assert [item["name"] for item in result] == ["Bills", "Food", "Travel"]
+    assert [item["name"] for item in result] == ["Bills", "Food", "Holiday"]
     assert [item["pct"] for item in result] == [34, 33, 33]
 
 

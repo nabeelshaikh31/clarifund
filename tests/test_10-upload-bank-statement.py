@@ -2343,7 +2343,7 @@ class TestSuggestionsAndWarnings:
             ("NETFLIX", "Entertainment"),
             ("VANGUARD", "Investment"),
             ("OXFAM SHOP", "Charity"),
-            ("RYANAIR", "Travel"),
+            ("RYANAIR", "Holiday"),
         ],
     )
     def test_keyword_suggestion(self, payee, category):
