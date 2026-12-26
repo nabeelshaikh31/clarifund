@@ -20,7 +20,7 @@ CATEGORIES = [
     "Investment",
     "Charity",
     "Family",
-    "Travel",
+    "Holiday",
     "Other",
 ]
 

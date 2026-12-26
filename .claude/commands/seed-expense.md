@@ -44,7 +44,7 @@ Write and run a Python script that:
    - Investment: 50–500
    - Charity: 5–50
    - Family: 20–200
-   - Travel: 40–600
+   - Holiday: 40–600
    - Other: 50–300
 3. Distributes categories roughly proportionally
    (Food most common, Health and Entertainment least)

@@ -188,7 +188,7 @@
 .category-investment { --category-color: var(--category-investment); }
 .category-charity { --category-color: var(--category-charity); }
 .category-family { --category-color: var(--category-family); }
-.category-travel { --category-color: var(--category-travel); }
+.category-holiday { --category-color: var(--category-holiday); }
 .category-other { --category-color: var(--category-other); }
 
 /* A dot in the category's colour, beside its name */
