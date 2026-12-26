@@ -108,7 +108,8 @@ block head %}
   </section>
 
   <section class="profile-card">
-    <h2>Recent expenses</h2>
+    <h2 id="expenses-heading">Recent expenses</h2>
+    <div class="expense-scroll" role="region" aria-labelledby="expenses-heading" tabindex="0">
     <table class="expense-table">
       <thead>
         <tr>
@@ -166,6 +167,7 @@ block head %}
         {% endfor %}
       </tbody>
     </table>
+    </div>
   </section>
   </div>
   {% else %}

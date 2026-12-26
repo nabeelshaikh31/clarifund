@@ -686,13 +686,13 @@ class TestProfile:
         assert summary_of(get_html(client, **march))[:2] == ("£0.00", 0)
         assert summary_of(get_html(client))[:2] == ("£2.00", 1)
 
-    def test_older_expense_is_deletable_after_narrowing_the_filter(
+    def test_expense_older_than_the_ten_newest_is_deletable(
         self, client, user_id
     ):
         old = add_row(user_id, date="2000-01-01", description="ancient-one")
         for i in range(10):
             add_row(user_id, date=TODAY.isoformat(), description=f"recent-{i}")
-        assert old not in [i for i, _ in delete_links(get_html(client))]
+        assert old in [i for i, _ in delete_links(get_html(client))]
 
         page = get_html(client, date_from="2000-01-01", date_to="2000-01-31")
         assert [i for i, _ in delete_links(page)] == [old]

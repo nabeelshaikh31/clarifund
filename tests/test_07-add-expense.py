@@ -629,7 +629,7 @@ class TestProfile:
         assert "—" in row
         assert "None" not in row
 
-    def test_old_expense_counts_in_totals_but_not_in_ten_newest(
+    def test_old_expense_counts_in_totals_and_is_listed_last(
         self, client, user_id
     ):
         for i in range(10):
@@ -644,8 +644,8 @@ class TestProfile:
         page = get_html(client)
 
         assert summary_of(page) == ("£60.00", 11, "Health")
-        assert len(recent_rows(page)) == 10
-        assert all("ancient-one" not in row for row in recent_rows(page))
+        assert len(recent_rows(page)) == 11
+        assert "ancient-one" in recent_rows(page)[-1]
         assert any("Health" in row for row in breakdown_rows(page))
 
     def test_new_expense_respects_active_date_filter(self, client, user_id):

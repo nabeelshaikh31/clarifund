@@ -429,7 +429,7 @@ class TestCustomRange:
         total, count, _ = summary_of(in_range(client, days_ago(30), TODAY))
         assert (total, count) == ("£0.00", 0)
 
-    def test_recent_list_keeps_limit_and_order_within_range(self, client, user_id):
+    def test_list_shows_every_expense_in_range_newest_first(self, client, user_id):
         for i in range(12):
             add_expense(user_id, days_ago(100 + i), 1.00, "CatMany", f"row-{i:02d}")
         add_expense(user_id, TODAY, 50.00, "CatOutside", "exp-outside")
@@ -437,7 +437,7 @@ class TestCustomRange:
         html = in_range(client, days_ago(200), days_ago(50))
 
         listed = re.findall(r"row-\d{2}", transactions_of(html))
-        assert listed == [f"row-{i:02d}" for i in range(10)], "10 newest in range"
+        assert listed == [f"row-{i:02d}" for i in range(12)], "all in range"
         assert summary_of(html) == ("£12.00", 12, "CatMany")
 
     def test_filtered_view_excludes_other_users(self, client, spread):

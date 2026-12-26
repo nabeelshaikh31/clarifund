@@ -905,14 +905,14 @@ class TestProfile:
 
         assert [i for i, _ in links] == [expense_id]
 
-    def test_older_expense_is_editable_after_narrowing_the_filter(
+    def test_expense_older_than_the_ten_newest_is_editable(
         self, client, user_id
     ):
         old = add_row(user_id, date="2000-01-01", description="ancient-one")
         for i in range(10):
             add_row(user_id, date=TODAY.isoformat(), description=f"recent-{i}")
 
-        assert old not in [i for i, _ in edit_links(get_html(client))]
+        assert old in [i for i, _ in edit_links(get_html(client))]
         page = get_html(client, date_from="2000-01-01", date_to="2000-01-31")
         assert [i for i, _ in edit_links(page)] == [old]
 

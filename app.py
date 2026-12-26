@@ -452,7 +452,7 @@ def profile():
         presets=_date_presets(date.today()),
         summary=queries.get_summary_stats(user_id, date_from, date_to),
         transactions=queries.get_recent_transactions(
-            user_id, date_from=date_from, date_to=date_to
+            user_id, limit=None, date_from=date_from, date_to=date_to
         ),
         categories=queries.get_category_breakdown(user_id, date_from, date_to),
     )
