@@ -14,13 +14,14 @@ Track every pound. Know where it goes. Clarifund is a lightweight personal expen
 
 ## Screenshots
 
-**Dashboard**
-
-![Dashboard showing the Upload statement button, total spent, a category breakdown and recent expenses with repayments](docs/dashboard.png)
-
 **Landing page**
 
 ![Landing page with the headline "Track every pound. Know where it goes."](docs/landing.png)
+
+
+**Dashboard**
+
+![Dashboard showing the Upload statement button, total spent, a category breakdown and recent expenses with repayments](docs/dashboard.png)
 
 ## Features
 
