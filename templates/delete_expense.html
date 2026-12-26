@@ -34,6 +34,13 @@
         </div>
       </dl>
 
+      {% if repayment_count %}
+      <p class="expense-warning">
+        Its {{ repayment_count }} repayment{{ "" if repayment_count == 1 else "s" }}
+        will be deleted too.
+      </p>
+      {% endif %}
+
       <form method="post" action="{{ url_for('delete_expense', id=expense['id']) }}">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
         <button type="submit" class="btn-submit expense-confirm-delete">

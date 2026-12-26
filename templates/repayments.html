@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block title %}Repayments — Clarifund{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/expenses.css') }}" />
+{% endblock %}
+
+{% block content %}
+<section class="form-section">
+  <div class="form-container">
+    <div class="form-header">
+      <h1 class="form-title">Repayments</h1>
+      <p class="form-subtitle">Money paid back to you for this expense</p>
+    </div>
+
+    <div class="form-card">
+      {% for category, message in get_flashed_messages(with_categories=true) %}
+      {% if category == "success" %}
+      <div class="form-success" role="status">{{ message }}</div>
+      {% else %}
+      <div class="form-error" role="alert">{{ message }}</div>
+      {% endif %}
+      {% endfor %}
+
+      <dl class="expense-summary">
+        <div>
+          <dt>Expense</dt>
+          <dd>{{ expense["description"] or expense["category"] }}</dd>
+        </div>
+        <div>
+          <dt>Date</dt>
+          <dd>{{ expense["date"] }}</dd>
+        </div>
+        <div>
+          <dt>Paid</dt>
+          <dd>{{ expense["amount"]|gbp }}</dd>
+        </div>
+        <div>
+          <dt>Repaid</dt>
+          <dd>{{ repaid|gbp }}</dd>
+        </div>
+        <div>
+          <dt>Your cost</dt>
+          <dd>{{ outstanding|gbp }}</dd>
+        </div>
+      </dl>
+
+      {% if repayments %}
+      <ul class="repayment-list">
+        {% for r in repayments %}
+        <li>
+          <span>{{ r["date"] }} · {{ r["amount"]|gbp }}{% if r["description"] %} · {{ r["description"] }}{% endif %}</span>
+          <form method="post" action="{{ url_for('remove_repayment', id=expense['id'], repayment_id=r['id']) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+            <button type="submit" class="repayment-remove"
+                    aria-label="Remove the {{ r['amount']|gbp }} repayment of {{ r['date'] }}">Remove</button>
+          </form>
+        </li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+
+      {% if outstanding > 0 %}
+      <form method="post" action="{{ url_for('expense_repayments', id=expense['id']) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+        <div class="form-group">
+          <label for="amount">Amount repaid (£)</label>
+          <input type="number" id="amount" name="amount" class="form-input"
+                 step="0.01" min="0.01" max="{{ '%.2f'|format(outstanding) }}" inputmode="decimal"
+                 value="{{ form.get('amount', '') }}" required />
+        </div>
+        <div class="form-group">
+          <label for="date">Date</label>
+          <input type="date" id="date" name="date" class="form-input"
+                 value="{{ form.get('date', '') }}" required />
+        </div>
+        <div class="form-group">
+          <label for="description">Note (optional)</label>
+          <input type="text" id="description" name="description" class="form-input"
+                 maxlength="{{ max_description_length }}" value="{{ form.get('description', '') }}" />
+        </div>
+        <button type="submit" class="btn-submit">Add repayment</button>
+      </form>
+      {% else %}
+      <p class="form-note">This expense has been repaid in full.</p>
+      {% endif %}
+    </div>
+
+    <a href="{{ url_for('profile') }}" class="expense-cancel">Back to dashboard</a>
+  </div>
+</section>
+{% endblock %}

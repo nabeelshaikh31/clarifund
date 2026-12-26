@@ -18,6 +18,8 @@ def client(tmp_path, monkeypatch):
     app_module.app.config["TESTING"] = True
     # CSRF has its own tests in test_csrf.py.
     app_module.app.config["CSRF_ENABLED"] = False
+    # Read uploads in this process, where tests can patch the reading code.
+    app_module.app.config["ISOLATE_STATEMENT_READING"] = False
     return app_module.app.test_client()
 
 

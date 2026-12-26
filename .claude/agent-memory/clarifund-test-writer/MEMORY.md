@@ -1,1 +1,2 @@
 - [Test DB isolation](project_test_isolation.md) — never import app at module level; where date filter tests live
+- [Assert flash-only text](feedback_assert_flash_text.md) — upload page's static text makes "PDF"/"column headings" asserts vacuous

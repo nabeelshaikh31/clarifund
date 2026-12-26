@@ -1,0 +1,252 @@
+{% extends "base.html" %}
+
+{% block title %}Review statement — Clarifund{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/upload.css') }}" />
+{% endblock %}
+
+{% macro money(row) %}{{ row["value"]|gbp if row["value"] is not none else row["amount"] }}{% endmacro %}
+
+{% macro hidden_fields(row) %}
+<input type="hidden" name="kind-{{ row['index'] }}" value="{{ row['kind'] }}" />
+<input type="hidden" name="payee-{{ row['index'] }}" value="{{ row['payee'] }}" />
+{% endmacro %}
+
+{% macro editable_cells(row) %}
+<td data-label="Date">
+  <input type="date" class="form-input" name="date-{{ row['index'] }}"
+         value="{{ row['date'] }}" aria-label="Date for {{ row['payee'] }}" />
+</td>
+<td data-label="Description">
+  <input type="text" class="form-input" name="description-{{ row['index'] }}"
+         value="{{ row['description'] }}" maxlength="{{ max_description_length }}"
+         aria-label="Description for {{ row['payee'] }}" />
+  {% if row["duplicate"] %}<span class="review-badge">Possible duplicate</span>{% endif %}
+  {% if row["card"] %}<span class="review-badge">Card repayment?</span>{% endif %}
+</td>
+<td data-label="Amount (£)">
+  <input type="number" class="form-input review-amount" name="amount-{{ row['index'] }}"
+         value="{{ row['amount'] }}" step="0.01" min="0.01" inputmode="decimal"
+         aria-label="Amount for {{ row['payee'] }}" />
+</td>
+{% endmacro %}
+
+{% block content %}
+<section class="review">
+  <header class="review-header">
+    <h1 class="form-title">Review your statement</h1>
+    <p class="form-subtitle">Nothing is saved until you press Save</p>
+  </header>
+
+  {% for message in get_flashed_messages(category_filter=["error"]) %}
+  <div class="form-error" role="alert">{{ message }}</div>
+  {% endfor %}
+
+  {% if meta["check_status"] == "matches" %}
+  <div class="form-success" role="status">
+    Balance check passed: the figures as read add up to the statement's own totals.
+  </div>
+  {% elif meta["check_status"] == "mismatch" %}
+  <div class="form-error" role="alert">
+    Balance check failed: the figures as read don't add up{% if meta["check_date"] %},
+    first differing on {{ meta["check_date"] }}{% endif %}. Check the amounts
+    before saving.
+  </div>
+  {% else %}
+  <div class="review-note">
+    Balance check: not possible, as no balances or total were found.
+  </div>
+  {% endif %}
+
+  <form id="review-form" method="post" action="{{ url_for('save_upload') }}"
+        data-skip="{{ skip }}" data-start="{{ 'summary' if start_at_summary else 'steps' }}"
+        autocomplete="off" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+    <input type="hidden" name="upload_id" value="{{ meta['upload_id'] }}" />
+    <input type="hidden" name="single_amount" value="{{ 1 if meta['single_amount'] else 0 }}" />
+    <input type="hidden" name="check_status" value="{{ meta['check_status'] }}" />
+    <input type="hidden" name="check_date" value="{{ meta['check_date'] }}" />
+
+    <!-- One question at a time. upload.js shows these and fills in the table. -->
+    <div id="steps" class="review-card" hidden>
+      <p class="step-progress" aria-live="polite"></p>
+
+      {% for group in groups %}
+      <fieldset class="step" data-kind="payee" data-rows="{{ group['rows'] }}"
+                {% if group["split"] %}data-split{% endif %} hidden>
+        <legend class="step-title" tabindex="-1">{{ group["payee"] }}</legend>
+        {% if group["card"] %}
+        <p class="review-warning">Card repayment? Counting it may double your spending.</p>
+        {% endif %}
+        <ul class="step-payments">
+          {% for p in group["payments"] %}
+          <li>
+            <span>{{ p["date"] }} · <strong>{{ money(p) }}</strong> · {{ p["description"] }}</span>
+            {% if p["duplicate"] %}<span class="review-badge">Possible duplicate</span>{% endif %}
+            <select class="form-input step-row-choice" data-row="{{ p['index'] }}"
+                    aria-label="Category for {{ money(p) }} on {{ p['date'] }}" hidden>
+              <option value="">Choose a category</option>
+              {% for c in categories %}<option value="{{ c }}">{{ c }}</option>{% endfor %}
+              <option value="{{ skip }}">Not an expense</option>
+            </select>
+          </li>
+          {% endfor %}
+        </ul>
+        <div class="step-choices">
+          {% for c in categories %}
+          <button type="button" class="choice{% if c == group['suggestion'] %} is-suggested{% endif %}"
+                  data-value="{{ c }}">
+            {{ c }}{% if c == group["suggestion"] %} <small>Suggested</small>{% endif %}
+          </button>
+          {% endfor %}
+          <button type="button" class="choice choice-skip" data-value="{{ skip }}">Not an expense</button>
+        </div>
+        {% if group["payments"]|length > 1 %}
+        <button type="button" class="link-button step-split">Choose separately</button>
+        {% endif %}
+      </fieldset>
+      {% endfor %}
+
+      {% for item in money_in %}
+      <fieldset class="step" data-kind="money" data-row="{{ item['index'] }}" hidden>
+        <legend class="step-title" tabindex="-1">Money in: {{ item["payee"] }}</legend>
+        <p class="step-amount">{{ item["date"] }} · <strong>{{ money(item) }}</strong> · {{ item["description"] }}</p>
+        {% if item["duplicate"] %}<span class="review-badge">Possible duplicate</span>{% endif %}
+        <p class="step-help">
+          Is someone paying you back, or is it a refund? If the purchase isn't
+          recorded in Clarifund, choose "Not spending-related".
+        </p>
+        <div class="step-choices">
+          <button type="button" class="choice choice-skip" data-value="">Not spending-related</button>
+          {% for s in item["suggestions"] %}
+          <button type="button" class="choice is-suggested" data-value="{{ s['value'] }}">
+            Repays {{ s["label"] }} <small>Suggested</small>
+          </button>
+          {% endfor %}
+        </div>
+        <label class="step-label" for="target-{{ item['index'] }}">Repayment or refund of…</label>
+        <select class="form-input step-target" id="target-{{ item['index'] }}"></select>
+        <p class="review-warning step-cap" hidden></p>
+      </fieldset>
+      {% endfor %}
+
+      <div class="step-nav">
+        <button type="button" class="btn-ghost step-back">Back</button>
+        <button type="button" class="link-button step-rest" hidden>Mark the rest as not spending-related</button>
+        <button type="button" class="btn-primary step-next">Next</button>
+      </div>
+    </div>
+
+    <div id="summary">
+      <dl class="review-totals" hidden>
+        <div><dt>Expenses to save</dt><dd data-total="count"></dd></div>
+        <div><dt>Paid</dt><dd data-total="paid"></dd></div>
+        <div><dt>Repaid</dt><dd data-total="repaid"></dd></div>
+        <div><dt>Net spending</dt><dd data-total="net"></dd></div>
+      </dl>
+      <p class="review-warning review-undecided" hidden></p>
+
+      {% if payments %}
+      <div class="review-card">
+        <h2 tabindex="-1">Payments</h2>
+        <table class="review-table">
+          <thead>
+            <tr>
+              <th scope="col">Date</th>
+              <th scope="col">Description</th>
+              <th scope="col">Amount (£)</th>
+              <th scope="col">Category</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for p in payments %}
+            <tr>
+              {{ editable_cells(p) }}
+              <td data-label="Category">
+                {{ hidden_fields(p) }}
+                <select class="form-input" name="choice-{{ p['index'] }}"
+                        aria-label="Category for {{ p['payee'] }}">
+                  <option value="">Choose a category</option>
+                  {% for c in categories %}
+                  <option value="{{ c }}" {% if p["choice"] == c %}selected{% endif %}>{{ c }}{% if c == p["suggestion"] %} (suggested){% endif %}</option>
+                  {% endfor %}
+                  <option value="{{ skip }}" {% if p["choice"] == skip %}selected{% endif %}>Not an expense</option>
+                </select>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% endif %}
+
+      {% if money_in %}
+      <div class="review-card">
+        <h2 tabindex="-1">Money in</h2>
+        <table class="review-table">
+          <thead>
+            <tr>
+              <th scope="col">Date</th>
+              <th scope="col">Description</th>
+              <th scope="col">Amount (£)</th>
+              <th scope="col">What it repays</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in money_in %}
+            <tr>
+              {{ editable_cells(item) }}
+              <td data-label="What it repays">
+                {{ hidden_fields(item) }}
+                <select class="form-input" name="choice-{{ item['index'] }}"
+                        data-money="{{ item['index'] }}"
+                        aria-label="What {{ item['payee'] }} repays">
+                  <option value="">Not spending-related</option>
+                  {% if item["upload_targets"] %}
+                  <optgroup label="From this statement">
+                    {% for c in item["upload_targets"] %}
+                    <option value="{{ c['value'] }}" {% if item["choice"] == c["value"] %}selected{% endif %}>{{ c["label"] }}</option>
+                    {% endfor %}
+                  </optgroup>
+                  {% endif %}
+                  {% if item["saved_targets"] %}
+                  <optgroup label="Already saved">
+                    {% for c in item["saved_targets"] %}
+                    <option value="{{ c['value'] }}" data-pence="{{ c['outstanding'] }}" {% if item["choice"] == c["value"] %}selected{% endif %}>{{ c["label"] }}</option>
+                    {% endfor %}
+                  </optgroup>
+                  {% endif %}
+                </select>
+                <p class="review-warning row-cap" data-money="{{ item['index'] }}" hidden></p>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% endif %}
+
+      <div class="review-actions">
+        <button type="submit" class="btn-primary">Save</button>
+        <button type="button" class="btn-ghost review-back" hidden>Back to the questions</button>
+        {% if meta["single_amount"] %}
+        <button type="submit" name="action" value="swap" class="btn-ghost">Swap money in and out</button>
+        {% endif %}
+      </div>
+      {% if meta["single_amount"] %}
+      <p class="upload-hint">
+        This statement has a single Amount column. "Payments" lists what was read
+        as money you spent. If that is the wrong way round, swap it.
+      </p>
+      {% endif %}
+    </div>
+  </form>
+
+  <a href="{{ url_for('profile') }}" class="review-cancel">Cancel without saving</a>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/upload.js') }}"></script>
+{% endblock %}

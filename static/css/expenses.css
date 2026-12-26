@@ -1,4 +1,4 @@
-/* Add, edit and delete expense pages only.
+/* Add, edit, delete, repayment and statement upload pages only.
    Layout and form styles come from style.css. */
 
 .expense-cancel {
@@ -44,3 +44,49 @@
 .btn-submit.expense-confirm-delete { background: var(--danger); }
 
 .btn-submit.expense-confirm-delete:hover { background: var(--ink); }
+
+.expense-warning {
+    background: var(--accent-2-light);
+    border-radius: var(--radius-sm);
+    padding: 0.5rem 0.75rem;
+    margin-bottom: 1rem;
+    font-size: 0.875rem;
+}
+
+/* Repayments */
+
+.repayment-list {
+    list-style: none;
+    margin-bottom: 1.25rem;
+}
+
+.repayment-list li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--border-soft);
+    overflow-wrap: anywhere;
+}
+
+.repayment-remove {
+    background: none;
+    border: 0;
+    color: var(--danger);
+    font-family: var(--font-body);
+    font-size: 0.875rem;
+    cursor: pointer;
+}
+
+.repayment-remove:hover { text-decoration: underline; }
+
+/* Statement upload */
+
+.statement-file { min-width: 0; }
+
+.form-note {
+    margin-top: 1rem;
+    color: var(--ink-muted);
+    font-size: 0.85rem;
+}

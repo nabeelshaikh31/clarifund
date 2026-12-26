@@ -18,7 +18,10 @@ block head %}
         {{ user["email"] }} &middot; Member since {{ user["member_since"] }}
       </p>
     </div>
-    <a href="{{ url_for('add_expense') }}" class="btn-primary profile-add">Add expense</a>
+    <div class="profile-add">
+      <a href="{{ url_for('upload_statement') }}" class="btn-ghost">Upload statement</a>
+      <a href="{{ url_for('add_expense') }}" class="btn-primary">Add expense</a>
+    </div>
   </header>
 
   {% for category, message in get_flashed_messages(with_categories=true) %}
@@ -122,7 +125,16 @@ block head %}
           <td data-label="Date">{{ e["date"] }}</td>
           <td data-label="Category" class="category-cell category-{{ e['category']|lower }}">{{ e["category"] }}</td>
           <td data-label="Description">{{ e["description"] or "—" }}</td>
-          <td data-label="Amount" class="num">{{ e["amount"]|gbp }}</td>
+          <td data-label="Amount" class="num">
+            {%- if e["repaid"] -%}
+            <span>
+              {{ (e["amount"] - e["repaid"])|gbp }}
+              <span class="repaid-line">Paid {{ e["amount"]|gbp }}, repaid {{ e["repaid"]|gbp }}</span>
+            </span>
+            {%- else -%}
+            {{ e["amount"]|gbp }}
+            {%- endif -%}
+          </td>
           <td data-label="Actions" class="expense-actions">
             {% set row_name = e['category'] ~ ' expense of ' ~ (e['amount']|gbp) ~ ' on ' ~ e['date'] %}
             <span class="expense-links">
@@ -131,6 +143,12 @@ block head %}
                 class="expense-edit"
                 aria-label="Edit {{ row_name }}"
                 >Edit</a
+              >
+              <a
+                href="{{ url_for('expense_repayments', id=e['id']) }}"
+                class="expense-repayment"
+                aria-label="Repayments for {{ row_name }}"
+                >Repayment</a
               >
               <a
                 href="{{ url_for('delete_expense', id=e['id']) }}"

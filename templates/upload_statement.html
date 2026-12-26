@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block title %}Upload statement — Clarifund{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/expenses.css') }}" />
+{% endblock %}
+
+{% block content %}
+<section class="form-section">
+  <div class="form-container">
+    <div class="form-header">
+      <h1 class="form-title">Upload statement</h1>
+      <p class="form-subtitle">Bank or card, as a PDF or a screenshot</p>
+    </div>
+
+    <div class="form-card">
+      {% for message in get_flashed_messages(category_filter=["error"]) %}
+      <div class="form-error" role="alert">{{ message }}</div>
+      {% endfor %}
+
+      <form method="post" action="{{ url_for('upload_statement') }}" enctype="multipart/form-data">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+        <div class="form-group">
+          <label for="statement">Statement file (PDF, PNG or JPEG, up to {{ max_mb }} MB)</label>
+          <input type="file" id="statement" name="statement" class="form-input statement-file"
+                 accept=".pdf,.png,.jpg,.jpeg" required />
+        </div>
+        <button type="submit" class="btn-submit">Read statement</button>
+      </form>
+
+      <p class="form-note">
+        The statement needs column headings: a date, details, and money out or
+        an amount. Keep the headings in a screenshot. The file is read on our
+        server and is not kept. Nothing is saved until you have reviewed it.
+      </p>
+    </div>
+
+    <a href="{{ url_for('profile') }}" class="expense-cancel">Cancel</a>
+  </div>
+</section>
+{% endblock %}
