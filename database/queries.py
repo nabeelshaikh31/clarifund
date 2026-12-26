@@ -84,7 +84,8 @@ def get_summary_stats(user_id, date_from=None, date_to=None):
 def get_recent_transactions(user_id, limit=10, date_from=None, date_to=None):
     """Return the user's newest expenses as a list of dicts.
 
-    amount is what was paid; repaid is how much of it has come back.
+    limit=None returns every matching expense. amount is what was paid;
+    repaid is how much of it has come back.
     """
     clause, params = _date_filter(date_from, date_to)
     conn = get_db()
@@ -95,7 +96,8 @@ def get_recent_transactions(user_id, limit=10, date_from=None, date_to=None):
             + " AS repaid FROM expenses WHERE user_id = ?"
             + clause
             + " ORDER BY date DESC, id DESC LIMIT ?",
-            (user_id, *params, limit),
+            # SQLite reads a negative limit as no limit.
+            (user_id, *params, -1 if limit is None else limit),
         ).fetchall()
     finally:
         conn.close()
